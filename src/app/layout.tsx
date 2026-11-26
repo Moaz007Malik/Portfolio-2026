@@ -14,7 +14,7 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmunawar.dev";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
 
 export const viewport: Viewport = {
   themeColor: "#0a0a0a",
@@ -102,7 +102,7 @@ export const metadata: Metadata = {
 };
 
 function JsonLd() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmunawar.dev";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
   
   const personSchema = {
     "@context": "https://schema.org",
