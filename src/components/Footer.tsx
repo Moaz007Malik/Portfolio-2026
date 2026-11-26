@@ -20,6 +20,14 @@ export default function Footer() {
             LinkedIn
           </a>
           <a
+            href="https://github.com/moaz-malik"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-accent transition-colors"
+          >
+            GitHub
+          </a>
+          <a
             href="mailto:moaz007malik@gmail.com"
             className="hover:text-accent transition-colors"
           >
