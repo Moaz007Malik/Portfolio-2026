@@ -12,6 +12,14 @@ const SmoothScroll = dynamic(() => import("@/components/SmoothScroll"), {
   ssr: false,
 });
 
+const AnimatedBackground = dynamic(() => import("@/components/AnimatedBackground"), {
+  ssr: false,
+});
+
+const GrainOverlay = dynamic(() => import("@/components/GrainOverlay"), {
+  ssr: false,
+});
+
 interface ClientWrapperProps {
   children: React.ReactNode;
 }
@@ -19,9 +27,12 @@ interface ClientWrapperProps {
 export default function ClientWrapper({ children }: ClientWrapperProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isMounted, setIsMounted] = useState(false);
+  const [showEffects, setShowEffects] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
+    const timer = setTimeout(() => setShowEffects(true), 100);
+    return () => clearTimeout(timer);
   }, []);
 
   const handlePreloaderComplete = useCallback(() => {
@@ -32,6 +43,13 @@ export default function ClientWrapper({ children }: ClientWrapperProps) {
 
   return (
     <>
+      {showEffects && (
+        <>
+          <AnimatedBackground />
+          <GrainOverlay />
+        </>
+      )}
+      
       <CustomCursor />
       
       {showPreloader && <Preloader onComplete={handlePreloaderComplete} />}

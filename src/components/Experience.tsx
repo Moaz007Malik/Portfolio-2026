@@ -67,8 +67,8 @@ export default function Experience() {
     const ctx = gsap.context(() => {
       gsap.from(".exp-item", {
         opacity: 0,
-        x: -50,
-        stagger: 0.2,
+        y: 60,
+        stagger: 0.15,
         duration: 0.8,
         ease: "power3.out",
         scrollTrigger: {
@@ -96,56 +96,60 @@ export default function Experience() {
     <section
       id="experience"
       ref={sectionRef}
-      className="py-32 md:py-48 px-6 bg-background relative"
+      className="relative py-32 md:py-48 px-6"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="mb-20">
-          <span className="text-accent text-sm uppercase tracking-widest">
+        <div className="mb-16 md:mb-24">
+          <span className="section-label">
             02 — Experience
           </span>
-          <h2 className="text-4xl md:text-6xl font-bold mt-4 tracking-tight">
-            Where I&apos;ve
+          <h2 className="section-heading mt-6">
+            Professional
             <br />
-            <span className="text-gradient">Worked</span>
+            <span className="text-gradient">Journey</span>
           </h2>
         </div>
 
         <div className="exp-timeline relative">
-          <div className="timeline-line-animated absolute left-0 md:left-1/2 top-0 bottom-0 w-[1px] bg-gradient-to-b from-accent via-accent/50 to-transparent" />
+          <div className="timeline-line-animated absolute left-4 md:left-0 top-0 bottom-0 w-px bg-gradient-to-b from-accent via-accent/30 to-transparent" />
 
-          <div className="space-y-16 md:space-y-24">
+          <div className="space-y-12 md:space-y-16">
             {experiences.map((exp, index) => (
               <div
                 key={index}
-                className={`exp-item relative pl-8 md:pl-0 ${
-                  index % 2 === 0 ? "md:pr-[55%]" : "md:pl-[55%]"
-                }`}
+                className="exp-item relative pl-12 md:pl-16"
               >
-                <div
-                  className={`absolute left-0 md:left-1/2 top-2 w-3 h-3 rounded-full bg-accent -translate-x-1/2 pulse-glow`}
-                />
+                <div className="absolute left-0 top-3 w-9 h-9 rounded-full bg-background border-2 border-accent/50 flex items-center justify-center">
+                  <div className="w-3 h-3 rounded-full bg-accent pulse-glow" />
+                </div>
 
-                <div className="group">
-                  <span className="text-accent text-sm font-mono">{exp.period}</span>
-                  <h3 className="text-2xl md:text-3xl font-bold mt-2 group-hover:text-accent transition-colors">
-                    {exp.title}
-                  </h3>
-                  <p className="text-muted text-lg mt-1">{exp.company}</p>
+                <div className="card-elevated p-6 md:p-8">
+                  <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+                    <div>
+                      <h3 className="text-xl md:text-2xl font-display font-bold tracking-tight">
+                        {exp.title}
+                      </h3>
+                      <p className="text-accent font-medium mt-1">{exp.company}</p>
+                    </div>
+                    <span className="text-sm text-muted font-mono tracking-wide px-3 py-1 bg-white/5 rounded-full">
+                      {exp.period}
+                    </span>
+                  </div>
 
-                  <ul className="mt-4 space-y-2">
+                  <ul className="space-y-3 mb-6">
                     {exp.description.map((item, i) => (
-                      <li key={i} className="text-muted/80 text-sm leading-relaxed flex gap-2">
-                        <span className="text-accent mt-1">→</span>
-                        {item}
+                      <li key={i} className="text-muted text-sm leading-relaxed flex gap-3">
+                        <span className="text-accent/60 mt-0.5 flex-shrink-0">▹</span>
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>
 
-                  <div className="flex flex-wrap gap-2 mt-6">
+                  <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
                     {exp.technologies.map((tech) => (
                       <span
                         key={tech}
-                        className="px-3 py-1 text-xs uppercase tracking-wider bg-accent/10 text-accent border border-accent/20 rounded-full"
+                        className="px-3 py-1.5 text-xs font-medium text-accent/80 bg-accent/10 rounded-full"
                       >
                         {tech}
                       </span>

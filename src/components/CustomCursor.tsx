@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { gsap } from "gsap";
 
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const cursorDotRef = useRef<HTMLDivElement>(null);
-  const [isHovering, setIsHovering] = useState(false);
-  const [isHidden, setIsHidden] = useState(true);
-  
+  const isHoveringRef = useRef(false);
+  const isHiddenRef = useRef(true);
+
   const isTouchDevice = useMemo(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -21,31 +21,36 @@ export default function CustomCursor() {
     const cursorDot = cursorDotRef.current;
     if (!cursor || !cursorDot) return;
 
-    let mouseX = 0;
-    let mouseY = 0;
+    const ringQuickX = gsap.quickTo(cursor, "x", { duration: 0.12, ease: "power2.out" });
+    const ringQuickY = gsap.quickTo(cursor, "y", { duration: 0.12, ease: "power2.out" });
 
-    const onMouseMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      setIsHidden(false);
+    const onPointerMove = (e: PointerEvent) => {
+      const x = e.clientX;
+      const y = e.clientY;
 
-      gsap.to(cursorDot, {
-        x: mouseX,
-        y: mouseY,
-        duration: 0.1,
-        ease: "power2.out",
-      });
+      cursorDot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
-      gsap.to(cursor, {
-        x: mouseX,
-        y: mouseY,
-        duration: 0.5,
-        ease: "power3.out",
-      });
+      ringQuickX(x);
+      ringQuickY(y);
+
+      if (isHiddenRef.current) {
+        isHiddenRef.current = false;
+        cursor.style.opacity = "1";
+        cursorDot.style.opacity = "1";
+      }
     };
 
-    const onMouseEnter = () => setIsHidden(false);
-    const onMouseLeave = () => setIsHidden(true);
+    const onPointerEnter = () => {
+      isHiddenRef.current = false;
+      cursor.style.opacity = "1";
+      cursorDot.style.opacity = "1";
+    };
+
+    const onPointerLeave = () => {
+      isHiddenRef.current = true;
+      cursor.style.opacity = "0";
+      cursorDot.style.opacity = "0";
+    };
 
     const handleHoverStart = (e: Event) => {
       const target = e.target as HTMLElement;
@@ -56,24 +61,30 @@ export default function CustomCursor() {
         target.closest("button") ||
         target.dataset.cursor === "pointer"
       ) {
-        setIsHovering(true);
+        if (!isHoveringRef.current) {
+          isHoveringRef.current = true;
+          cursor.style.transform = "scale(1.5)";
+        }
       }
     };
 
     const handleHoverEnd = () => {
-      setIsHovering(false);
+      if (isHoveringRef.current) {
+        isHoveringRef.current = false;
+        cursor.style.transform = "scale(1)";
+      }
     };
 
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseenter", onMouseEnter);
-    document.addEventListener("mouseleave", onMouseLeave);
-    document.addEventListener("mouseover", handleHoverStart);
-    document.addEventListener("mouseout", handleHoverEnd);
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerenter", onPointerEnter);
+    document.addEventListener("pointerleave", onPointerLeave);
+    document.addEventListener("mouseover", handleHoverStart, { passive: true });
+    document.addEventListener("mouseout", handleHoverEnd, { passive: true });
 
     return () => {
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseenter", onMouseEnter);
-      document.removeEventListener("mouseleave", onMouseLeave);
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerenter", onPointerEnter);
+      document.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("mouseover", handleHoverStart);
       document.removeEventListener("mouseout", handleHoverEnd);
     };
@@ -85,17 +96,23 @@ export default function CustomCursor() {
     <>
       <div
         ref={cursorRef}
-        className={`fixed top-0 left-0 w-10 h-10 -ml-5 -mt-5 rounded-full border border-accent pointer-events-none z-[9998] mix-blend-difference transition-transform duration-300 ${
-          isHovering ? "scale-150" : "scale-100"
-        } ${isHidden ? "opacity-0" : "opacity-100"}`}
-        style={{ transform: "translate(-100px, -100px)" }}
+        className="fixed top-0 left-0 w-10 h-10 -ml-5 -mt-5 rounded-full border border-accent pointer-events-none z-[9998] mix-blend-difference"
+        style={{
+          willChange: "transform",
+          transform: "scale(1)",
+          opacity: 0,
+          transition: "transform 0.15s ease-out, opacity 0.2s ease-out",
+        }}
       />
       <div
         ref={cursorDotRef}
-        className={`fixed top-0 left-0 w-2 h-2 -ml-1 -mt-1 rounded-full bg-accent pointer-events-none z-[9998] transition-opacity duration-300 ${
-          isHidden ? "opacity-0" : "opacity-100"
-        }`}
-        style={{ transform: "translate(-100px, -100px)" }}
+        className="fixed top-0 left-0 w-2 h-2 -ml-1 -mt-1 rounded-full bg-accent pointer-events-none z-[9999]"
+        style={{
+          willChange: "transform",
+          transform: "translate3d(-100px, -100px, 0)",
+          opacity: 0,
+          transition: "opacity 0.2s ease-out",
+        }}
       />
     </>
   );
