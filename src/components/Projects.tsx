@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,7 +15,7 @@ const projects = [
     description:
       "Enterprise-scale web application built from scratch for Pakistan's Prime Minister Youth Programme. Features complex user flows, dashboard analytics, and secure authentication.",
     technologies: ["MERN Stack", "TypeScript", "MongoDB", "Node.js"],
-    image: "/projects/digital-youth-hub.jpg",
+    image: "/projects/digital-youth-hub.png",
     link: null,
     featured: true,
   },
@@ -25,8 +26,8 @@ const projects = [
     description:
       "Full-featured e-commerce platform with product catalog, shopping cart, secure checkout, and order management. Built with modern React patterns and optimized for performance.",
     technologies: ["Next.js", "React", "Tailwind CSS", "API Integration"],
-    image: "/projects/dine-market.jpg",
-    link: "https://dine-market-ecommerce.vercel.app",
+    image: "/projects/dine-market.png",
+    link: null,
     featured: true,
   },
   {
@@ -36,8 +37,8 @@ const projects = [
     description:
       "Complete e-commerce solution for a fashion retail brand. Features product filtering, wishlist, responsive design, and seamless user experience.",
     technologies: ["React", "Node.js", "MongoDB", "Express"],
-    image: "/projects/maham-fashion.jpg",
-    link: "https://maham-fashion-stores.vercel.app",
+    image: "/projects/maham-fashion.png",
+    link: null,
     featured: true,
   },
   {
@@ -47,29 +48,27 @@ const projects = [
     description:
       "Professional lead generation website for a moving company. Optimized for conversions with quote request forms, service listings, and contact management.",
     technologies: ["Next.js", "Tailwind CSS", "API Integration"],
-    image: "/projects/rs-movers.jpg",
+    image: "/projects/rs-movers.png",
     link: "https://rsmovers.vercel.app",
     featured: true,
   },
   {
     id: 5,
-    title: "Mr. AYS Ecommerce",
-    subtitle: "E-commerce App",
+    title: "PMYB&ALS",
+    subtitle: "Government Platform",
     description:
-      "Full-stack e-commerce application with inventory management, user authentication, and payment integration.",
-    technologies: ["React", "Node.js", "MongoDB"],
-    image: "/projects/mr-ays.jpg",
+      "Enhanced the Prime Minister Youth Business & Agriculture Loan Scheme platform with new features, REST API integrations, and performance optimizations.",
+    technologies: ["MERN Stack", "TypeScript", "MongoDB"],
     link: null,
     featured: false,
   },
   {
     id: 6,
-    title: "YZ Associates",
-    subtitle: "Business Website",
+    title: "ERP & CRM Systems",
+    subtitle: "Enterprise Software",
     description:
-      "Professional corporate website with modern design, service showcase, and contact functionality.",
-    technologies: ["Next.js", "Tailwind CSS"],
-    image: "/projects/yz-associates.jpg",
+      "Enterprise resource planning and customer relationship management systems with RBAC, authentication, dashboards, and workflow automation.",
+    technologies: ["Node.js", "Express", "SQL Server"],
     link: null,
     featured: false,
   },
@@ -135,11 +134,23 @@ export default function Projects() {
                 }`}
                 onClick={() => project.link && window.open(project.link, "_blank")}
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/20 via-background to-background">
-                  <div className="absolute inset-0 flex items-center justify-center text-muted/20 text-9xl font-bold">
-                    {project.id.toString().padStart(2, "0")}
+                {project.image ? (
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover project-card-image"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-accent/20 via-background to-background">
+                    <div className="absolute inset-0 flex items-center justify-center text-muted/20 text-9xl font-bold">
+                      {project.id.toString().padStart(2, "0")}
+                    </div>
                   </div>
-                </div>
+                )}
+
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
                 <div className="absolute inset-0 p-6 md:p-8 flex flex-col justify-end z-10">
                   <div
@@ -188,7 +199,7 @@ export default function Projects() {
                       }`}
                     >
                       <span className="text-accent text-sm flex items-center gap-2">
-                        View Project
+                        View Live Site
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="16"
@@ -209,7 +220,7 @@ export default function Projects() {
                 </div>
 
                 <div className="absolute top-4 right-4 z-10">
-                  <span className="text-6xl md:text-8xl font-bold text-foreground/5">
+                  <span className="text-6xl md:text-8xl font-bold text-white/10">
                     {project.id.toString().padStart(2, "0")}
                   </span>
                 </div>
@@ -235,10 +246,10 @@ export default function Projects() {
                   </h4>
                   <p className="text-muted text-sm mt-1">{project.subtitle}</p>
                   <div className="flex flex-wrap gap-1 mt-3">
-                    {project.technologies.slice(0, 3).map((tech) => (
+                    {project.technologies.slice(0, 3).map((tech, idx) => (
                       <span key={tech} className="text-xs text-muted/40">
                         {tech}
-                        {project.technologies.indexOf(tech) < 2 && " • "}
+                        {idx < Math.min(project.technologies.length - 1, 2) && " • "}
                       </span>
                     ))}
                   </div>
@@ -247,32 +258,6 @@ export default function Projects() {
             </div>
           </div>
         )}
-
-        <div className="mt-20 text-center">
-          <p className="text-muted mb-4">Want to see more of my work?</p>
-          <a
-            href="https://github.com/moaz-malik"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-accent hover:underline"
-          >
-            View all projects on GitHub
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="7" y1="17" x2="17" y2="7" />
-              <polyline points="7 7 17 7 17 17" />
-            </svg>
-          </a>
-        </div>
       </div>
     </section>
   );
