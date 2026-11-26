@@ -61,11 +61,12 @@ export default function About() {
       className="py-32 md:py-48 px-6 relative"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="mb-20">
+        <header className="mb-20">
           <span className="text-accent text-sm uppercase tracking-widest">
             01 — About
           </span>
-        </div>
+          <h2 className="sr-only">About Moaz Munawar</h2>
+        </header>
 
         <div ref={textRef} className="mb-20">
           <p className="text-2xl md:text-4xl lg:text-5xl leading-relaxed font-light">

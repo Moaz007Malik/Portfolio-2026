@@ -160,7 +160,7 @@ export default function Projects() {
                   >
                     <Image
                       src={project.image}
-                      alt={project.title}
+                      alt={`Screenshot of ${project.title} - ${project.subtitle}: ${project.description.slice(0, 100)}...`}
                       fill
                       className="object-cover object-top"
                       sizes="(max-width: 768px) 100vw, 50vw"
