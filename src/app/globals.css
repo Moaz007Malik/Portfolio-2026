@@ -34,13 +34,9 @@
   --font-display: var(--font-display);
 }
 
-* {
-  cursor: none !important;
-}
-
-@media (hover: none) and (pointer: coarse) {
+@media (hover: hover) and (pointer: fine) {
   * {
-    cursor: auto !important;
+    cursor: auto;
   }
 }
 

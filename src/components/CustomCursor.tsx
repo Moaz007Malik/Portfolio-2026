@@ -1,117 +1,162 @@
 "use client";
 
-import { useEffect, useRef, useMemo } from "react";
-import { gsap } from "gsap";
+import { useEffect, useRef } from "react";
 
 export default function CustomCursor() {
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const cursorDotRef = useRef<HTMLDivElement>(null);
-  const isHoveringRef = useRef(false);
-  const isHiddenRef = useRef(true);
-
-  const isTouchDevice = useMemo(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-  }, []);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const ringPosRef = useRef({ x: -100, y: -100 });
+  const isReadyRef = useRef(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    
+    const isTouchDevice = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     if (isTouchDevice) return;
 
-    const cursor = cursorRef.current;
-    const cursorDot = cursorDotRef.current;
-    if (!cursor || !cursorDot) return;
+    const dot = dotRef.current;
+    const ring = ringRef.current;
+    if (!dot || !ring) return;
 
-    const ringQuickX = gsap.quickTo(cursor, "x", { duration: 0.12, ease: "power2.out" });
-    const ringQuickY = gsap.quickTo(cursor, "y", { duration: 0.12, ease: "power2.out" });
-
+    let ringRaf: number;
+    
     const onPointerMove = (e: PointerEvent) => {
       const x = e.clientX;
       const y = e.clientY;
-
-      cursorDot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-
-      ringQuickX(x);
-      ringQuickY(y);
-
-      if (isHiddenRef.current) {
-        isHiddenRef.current = false;
-        cursor.style.opacity = "1";
-        cursorDot.style.opacity = "1";
+      
+      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      
+      if (!isReadyRef.current) {
+        isReadyRef.current = true;
+        dot.style.opacity = "1";
+        ring.style.opacity = "1";
+        document.body.style.cursor = "none";
       }
     };
 
-    const onPointerEnter = () => {
-      isHiddenRef.current = false;
-      cursor.style.opacity = "1";
-      cursorDot.style.opacity = "1";
+    const updateRing = () => {
+      const dot = dotRef.current;
+      const ring = ringRef.current;
+      if (!dot || !ring) return;
+      
+      const dotTransform = dot.style.transform;
+      const match = dotTransform.match(/translate3d\(([^,]+)px,\s*([^,]+)px/);
+      if (match) {
+        const targetX = parseFloat(match[1]);
+        const targetY = parseFloat(match[2]);
+        
+        ringPosRef.current.x += (targetX - ringPosRef.current.x) * 0.4;
+        ringPosRef.current.y += (targetY - ringPosRef.current.y) * 0.4;
+        
+        ring.style.transform = `translate3d(${ringPosRef.current.x}px, ${ringPosRef.current.y}px, 0)`;
+      }
+      
+      ringRaf = requestAnimationFrame(updateRing);
     };
 
     const onPointerLeave = () => {
-      isHiddenRef.current = true;
-      cursor.style.opacity = "0";
-      cursorDot.style.opacity = "0";
+      if (dot) dot.style.opacity = "0";
+      if (ring) ring.style.opacity = "0";
     };
 
-    const handleHoverStart = (e: Event) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === "A" ||
-        target.tagName === "BUTTON" ||
-        target.closest("a") ||
-        target.closest("button") ||
-        target.dataset.cursor === "pointer"
-      ) {
-        if (!isHoveringRef.current) {
-          isHoveringRef.current = true;
-          cursor.style.transform = "scale(1.5)";
-        }
+    const onPointerEnter = () => {
+      if (isReadyRef.current) {
+        if (dot) dot.style.opacity = "1";
+        if (ring) ring.style.opacity = "1";
       }
     };
 
-    const handleHoverEnd = () => {
-      if (isHoveringRef.current) {
-        isHoveringRef.current = false;
-        cursor.style.transform = "scale(1)";
+    let isHovering = false;
+    const onMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const isInteractive = target.tagName === "A" || 
+                           target.tagName === "BUTTON" ||
+                           target.closest("a") ||
+                           target.closest("button") ||
+                           target.dataset.cursor === "pointer";
+      
+      if (isInteractive && !isHovering) {
+        isHovering = true;
+        ring.style.width = "60px";
+        ring.style.height = "60px";
+        ring.style.marginLeft = "-30px";
+        ring.style.marginTop = "-30px";
+      }
+    };
+
+    const onMouseOut = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const isInteractive = target.tagName === "A" || 
+                           target.tagName === "BUTTON" ||
+                           target.closest("a") ||
+                           target.closest("button") ||
+                           target.dataset.cursor === "pointer";
+      
+      if (isInteractive && isHovering) {
+        isHovering = false;
+        ring.style.width = "40px";
+        ring.style.height = "40px";
+        ring.style.marginLeft = "-20px";
+        ring.style.marginTop = "-20px";
       }
     };
 
     document.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.addEventListener("pointerenter", onPointerEnter);
     document.addEventListener("pointerleave", onPointerLeave);
-    document.addEventListener("mouseover", handleHoverStart, { passive: true });
-    document.addEventListener("mouseout", handleHoverEnd, { passive: true });
+    document.addEventListener("pointerenter", onPointerEnter);
+    document.addEventListener("mouseover", onMouseOver, { passive: true });
+    document.addEventListener("mouseout", onMouseOut, { passive: true });
+    
+    ringRaf = requestAnimationFrame(updateRing);
 
     return () => {
       document.removeEventListener("pointermove", onPointerMove);
-      document.removeEventListener("pointerenter", onPointerEnter);
       document.removeEventListener("pointerleave", onPointerLeave);
-      document.removeEventListener("mouseover", handleHoverStart);
-      document.removeEventListener("mouseout", handleHoverEnd);
+      document.removeEventListener("pointerenter", onPointerEnter);
+      document.removeEventListener("mouseover", onMouseOver);
+      document.removeEventListener("mouseout", onMouseOut);
+      cancelAnimationFrame(ringRaf);
+      document.body.style.cursor = "";
     };
-  }, [isTouchDevice]);
-
-  if (isTouchDevice) return null;
+  }, []);
 
   return (
     <>
       <div
-        ref={cursorRef}
-        className="fixed top-0 left-0 w-10 h-10 -ml-5 -mt-5 rounded-full border border-accent pointer-events-none z-[9998] mix-blend-difference"
+        ref={ringRef}
         style={{
-          willChange: "transform",
-          transform: "scale(1)",
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: 40,
+          height: 40,
+          marginLeft: -20,
+          marginTop: -20,
+          borderRadius: "50%",
+          border: "1px solid #c8ff00",
+          pointerEvents: "none",
+          zIndex: 9998,
+          mixBlendMode: "difference",
           opacity: 0,
-          transition: "transform 0.15s ease-out, opacity 0.2s ease-out",
+          willChange: "transform",
         }}
       />
       <div
-        ref={cursorDotRef}
-        className="fixed top-0 left-0 w-2 h-2 -ml-1 -mt-1 rounded-full bg-accent pointer-events-none z-[9999]"
+        ref={dotRef}
         style={{
-          willChange: "transform",
-          transform: "translate3d(-100px, -100px, 0)",
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: 8,
+          height: 8,
+          marginLeft: -4,
+          marginTop: -4,
+          borderRadius: "50%",
+          backgroundColor: "#c8ff00",
+          pointerEvents: "none",
+          zIndex: 9999,
           opacity: 0,
-          transition: "opacity 0.2s ease-out",
+          willChange: "transform",
         }}
       />
     </>

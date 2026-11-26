@@ -12,7 +12,7 @@ const SmoothScroll = dynamic(() => import("@/components/SmoothScroll"), {
   ssr: false,
 });
 
-const AnimatedBackground = dynamic(() => import("@/components/AnimatedBackground"), {
+const Scene3D = dynamic(() => import("@/components/Scene3D"), {
   ssr: false,
 });
 
@@ -45,7 +45,7 @@ export default function ClientWrapper({ children }: ClientWrapperProps) {
     <>
       {showEffects && (
         <>
-          <AnimatedBackground />
+          <Scene3D />
           <GrainOverlay />
         </>
       )}
