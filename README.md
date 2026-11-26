@@ -17,7 +17,7 @@ An Awwwards-quality personal portfolio website for Moaz Munawar, Full Stack Soft
 1. **Hero**: Bold typography with name, title, and location
 2. **About**: Word-by-word scroll-triggered text reveal with stats
 3. **Experience**: Animated timeline with detailed work history
-4. **Projects**: Featured work showcase with hover interactions
+4. **Projects**: Featured work showcase with real project images and hover interactions
 5. **Skills**: Categorized tech stack with animated marquee
 6. **Contact**: Call-to-action with social links
 7. **Footer**: Simple footer with navigation
@@ -90,6 +90,12 @@ src/
 │   ├── Projects.tsx     # Projects showcase
 │   ├── Skills.tsx       # Skills section
 │   └── SmoothScroll.tsx # Lenis smooth scroll wrapper
+public/
+├── projects/            # Real project screenshots
+│   ├── digital-youth-hub.png
+│   ├── dine-market.png
+│   ├── maham-fashion.png
+│   └── rs-movers.png
 ```
 
 ## Content Sources
@@ -97,18 +103,17 @@ src/
 - Portfolio: https://moazmalik.vercel.app/
 - LinkedIn: https://www.linkedin.com/in/moaz-munawar/
 
-## Placeholders
+## Remaining Placeholders
 
-The following items use placeholder content and should be updated with real assets:
+- **Profile Photo**: No profile photo is currently displayed (can be added to the About section if desired)
 
-- **Profile Photo**: No profile photo is currently displayed (can be added)
-- **Project Images**: Project cards use gradient placeholders (replace with actual screenshots at `/public/projects/`)
+## Verified External Links
 
-## Contact
+- **Email**: moaz007malik@gmail.com (mailto link)
+- **LinkedIn**: https://www.linkedin.com/in/moaz-munawar/
+- **RS Movers Live Site**: https://rsmovers.vercel.app (verified working)
 
-- Email: moaz007malik@gmail.com
-- LinkedIn: https://www.linkedin.com/in/moaz-munawar/
-- GitHub: https://github.com/moaz-malik
+Note: GitHub profile link was removed as it could not be verified from the source portfolio.
 
 ## License
 
