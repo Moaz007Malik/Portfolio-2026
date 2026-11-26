@@ -1,0 +1,193 @@
+---
+title: "Next.js Performance and SEO: What Actually Moves the Needle"
+slug: "nextjs-performance-seo-optimization"
+date: "2025-10-28"
+excerpt: "Practical techniques I use to optimize Next.js applications for both performance and search engines, based on real projects."
+tags: ["Next.js", "Performance", "SEO", "Web Vitals", "React"]
+readingTime: 6
+author: "Moaz Munawar"
+---
+
+After building several production Next.js applications, I've developed a checklist of optimizations that consistently improve both performance scores and search rankings. Here's what I've found actually makes a difference.
+
+## Image Optimization Done Right
+
+The `next/image` component is powerful, but I see it misused frequently. Here's my approach:
+
+```tsx
+<Image
+  src="/hero.webp"
+  alt="Descriptive alt text for accessibility and SEO"
+  width={1200}
+  height={630}
+  priority // Only for above-the-fold images
+  sizes="(max-width: 768px) 100vw, 50vw"
+  placeholder="blur"
+  blurDataURL={blurDataUrl}
+/>
+```
+
+Key points:
+- Use `priority` only for LCP images (usually 1-2 per page)
+- Always specify `sizes` to prevent loading oversized images
+- Generate blur placeholders for a better loading experience
+- Convert images to WebP/AVIF before deployment
+
+## Metadata That Search Engines Love
+
+Next.js 13+ has excellent metadata support. I use it extensively:
+
+```typescript
+export const metadata: Metadata = {
+  title: {
+    default: 'Site Name',
+    template: '%s | Site Name',
+  },
+  description: 'Clear, compelling description under 160 characters',
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+```
+
+For dynamic pages, `generateMetadata` is essential:
+
+```typescript
+export async function generateMetadata({ params }): Promise<Metadata> {
+  const project = await getProject(params.slug);
+  
+  return {
+    title: project.title,
+    description: project.excerpt,
+    openGraph: {
+      images: [project.ogImage],
+    },
+  };
+}
+```
+
+## Structured Data with JSON-LD
+
+Search engines understand structured data better than plain HTML. I add JSON-LD for every content type:
+
+```typescript
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.title,
+  datePublished: post.date,
+  author: {
+    '@type': 'Person',
+    name: 'Moaz Munawar',
+  },
+};
+
+// In the component
+<script
+  type="application/ld+json"
+  dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+/>
+```
+
+## Font Loading Strategy
+
+Fonts can significantly impact performance. My approach:
+
+```typescript
+const outfit = Outfit({
+  subsets: ['latin'],
+  display: 'swap', // Prevents invisible text
+  variable: '--font-outfit',
+});
+```
+
+For custom fonts, I preload the most critical weights:
+
+```html
+<link
+  rel="preload"
+  href="/fonts/custom-font.woff2"
+  as="font"
+  type="font/woff2"
+  crossOrigin="anonymous"
+/>
+```
+
+## Reducing JavaScript Bundle Size
+
+Large bundles kill performance. Techniques I use:
+
+1. **Dynamic imports for below-fold components**:
+```typescript
+const HeavyChart = dynamic(() => import('./Chart'), {
+  loading: () => <ChartSkeleton />,
+  ssr: false, // If the component doesn't need server rendering
+});
+```
+
+2. **Analyzing the bundle**:
+```bash
+ANALYZE=true npm run build
+```
+
+3. **Tree-shaking imports**:
+```typescript
+// Bad - imports entire library
+import { format } from 'date-fns';
+
+// Good - imports only what's needed
+import format from 'date-fns/format';
+```
+
+## Core Web Vitals Checklist
+
+For every project, I track these metrics:
+
+- **LCP (Largest Contentful Paint)**: Target under 2.5s
+  - Optimize hero images
+  - Reduce server response time
+  - Preload critical resources
+
+- **FID (First Input Delay)**: Target under 100ms
+  - Minimize main thread work
+  - Break up long tasks
+  - Use web workers for heavy computation
+
+- **CLS (Cumulative Layout Shift)**: Target under 0.1
+  - Set explicit dimensions on images and embeds
+  - Reserve space for dynamic content
+  - Avoid inserting content above existing content
+
+## Sitemap and Robots.txt
+
+Next.js makes these easy:
+
+```typescript
+// app/sitemap.ts
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await getAllProjects();
+  
+  return [
+    { url: 'https://example.com', lastModified: new Date() },
+    ...projects.map((p) => ({
+      url: `https://example.com/projects/${p.slug}`,
+      lastModified: p.updatedAt,
+    })),
+  ];
+}
+```
+
+## Results
+
+Applying these optimizations consistently, I typically see:
+- Lighthouse Performance: 90+
+- Core Web Vitals: All green
+- Improved search rankings within weeks
+
+The key is treating performance and SEO as first-class concerns from the start, not afterthoughts.

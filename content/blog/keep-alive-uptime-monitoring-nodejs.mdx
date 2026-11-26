@@ -1,0 +1,203 @@
+---
+title: "Building a Keep-Alive Uptime Monitor with Node.js"
+slug: "keep-alive-uptime-monitoring-nodejs"
+date: "2025-09-10"
+excerpt: "How I built a simple but effective uptime monitoring system to keep free-tier services awake and track availability."
+tags: ["Node.js", "Monitoring", "DevOps", "Backend"]
+readingTime: 5
+author: "Moaz Munawar"
+---
+
+Free-tier hosting services like Render, Heroku, and Railway spin down applications after periods of inactivity. For side projects and demos, this means slow cold starts when someone visits. I built a simple monitoring system to solve this.
+
+## The Problem
+
+My portfolio projects on free tiers would take 20-30 seconds to respond after being idle. Not a great experience when showing work to potential clients or employers.
+
+## The Solution
+
+A Node.js service that:
+1. Pings endpoints at regular intervals
+2. Logs response times and status codes
+3. Sends alerts when services go down
+4. Provides a simple dashboard
+
+## Core Implementation
+
+The heart of the system is a simple ping function:
+
+```typescript
+interface PingResult {
+  url: string;
+  status: 'up' | 'down';
+  responseTime: number;
+  statusCode?: number;
+  error?: string;
+  timestamp: Date;
+}
+
+async function pingService(url: string): Promise<PingResult> {
+  const start = Date.now();
+  
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      signal: AbortSignal.timeout(10000), // 10s timeout
+    });
+    
+    return {
+      url,
+      status: response.ok ? 'up' : 'down',
+      responseTime: Date.now() - start,
+      statusCode: response.status,
+      timestamp: new Date(),
+    };
+  } catch (error) {
+    return {
+      url,
+      status: 'down',
+      responseTime: Date.now() - start,
+      error: error instanceof Error ? error.message : 'Unknown error',
+      timestamp: new Date(),
+    };
+  }
+}
+```
+
+## Scheduling Pings
+
+I use a simple interval-based approach:
+
+```typescript
+const SERVICES = [
+  { name: 'Portfolio', url: 'https://moazmalik.vercel.app/' },
+  { name: 'RS Movers', url: 'https://rsmovers.vercel.app/' },
+  // Add more services
+];
+
+const PING_INTERVAL = 5 * 60 * 1000; // 5 minutes
+
+function startMonitoring() {
+  // Initial ping
+  SERVICES.forEach(service => pingService(service.url));
+  
+  // Schedule regular pings
+  setInterval(() => {
+    SERVICES.forEach(async (service) => {
+      const result = await pingService(service.url);
+      await saveResult(result);
+      
+      if (result.status === 'down') {
+        await sendAlert(service.name, result);
+      }
+    });
+  }, PING_INTERVAL);
+}
+```
+
+## Storing Results
+
+For simplicity, I store results in MongoDB:
+
+```typescript
+const ResultSchema = new Schema({
+  url: String,
+  status: { type: String, enum: ['up', 'down'] },
+  responseTime: Number,
+  statusCode: Number,
+  error: String,
+  timestamp: { type: Date, default: Date.now },
+});
+
+// Index for efficient queries
+ResultSchema.index({ url: 1, timestamp: -1 });
+```
+
+## Calculating Uptime
+
+To show uptime percentages:
+
+```typescript
+async function getUptimePercentage(
+  url: string, 
+  hours: number = 24
+): Promise<number> {
+  const since = new Date(Date.now() - hours * 60 * 60 * 1000);
+  
+  const results = await Result.find({
+    url,
+    timestamp: { $gte: since },
+  });
+  
+  if (results.length === 0) return 100;
+  
+  const upCount = results.filter(r => r.status === 'up').length;
+  return (upCount / results.length) * 100;
+}
+```
+
+## Simple Alerting
+
+For notifications, I use a webhook approach that works with Discord, Slack, or email services:
+
+```typescript
+async function sendAlert(
+  serviceName: string, 
+  result: PingResult
+): Promise<void> {
+  const webhookUrl = process.env.ALERT_WEBHOOK;
+  
+  if (!webhookUrl) return;
+  
+  await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      content: `🔴 **${serviceName}** is down!\nURL: ${result.url}\nError: ${result.error || 'Unknown'}\nTime: ${result.timestamp.toISOString()}`,
+    }),
+  });
+}
+```
+
+## The Dashboard
+
+A simple Express endpoint serves status data:
+
+```typescript
+app.get('/api/status', async (req, res) => {
+  const status = await Promise.all(
+    SERVICES.map(async (service) => {
+      const latest = await Result.findOne({ url: service.url })
+        .sort({ timestamp: -1 });
+      const uptime = await getUptimePercentage(service.url, 24);
+      
+      return {
+        name: service.name,
+        url: service.url,
+        status: latest?.status || 'unknown',
+        lastCheck: latest?.timestamp,
+        responseTime: latest?.responseTime,
+        uptime24h: uptime.toFixed(2),
+      };
+    })
+  );
+  
+  res.json(status);
+});
+```
+
+## Deployment
+
+The monitor itself runs on a cron-job service or a small always-on instance. I use:
+- **cron-job.org** for scheduled pings (free tier works fine)
+- **MongoDB Atlas** free tier for storage
+- **Discord webhook** for alerts
+
+## Results
+
+Since deploying this:
+- My demo sites respond instantly when visited
+- I get notified within 5 minutes of any downtime
+- I have historical data on service reliability
+
+It's a simple system, but it solves a real problem I had with showcasing projects.

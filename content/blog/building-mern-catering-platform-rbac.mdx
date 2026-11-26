@@ -1,0 +1,154 @@
+---
+title: "Building a MERN Catering Platform with Role-Based Access Control"
+slug: "building-mern-catering-platform-rbac"
+date: "2025-11-15"
+excerpt: "A deep dive into implementing RBAC in a full-stack MERN application, covering authentication patterns, permission hierarchies, and real-world considerations."
+tags: ["MERN", "Node.js", "MongoDB", "Authentication", "RBAC"]
+readingTime: 8
+author: "Moaz Munawar"
+---
+
+When building enterprise applications, one of the first challenges I face is implementing proper access control. Recently, while working on a catering management platform, I had to design a role-based access control (RBAC) system that could handle multiple user types with different permission levels.
+
+## The Challenge
+
+The platform needed to support several distinct user roles:
+
+- **Admin**: Full system access, user management, analytics
+- **Manager**: Order management, menu editing, staff coordination
+- **Kitchen Staff**: View orders, update order status
+- **Delivery Personnel**: View assigned deliveries, update delivery status
+- **Customers**: Place orders, view order history
+
+Each role needed granular permissions, and some actions required multiple role checks.
+
+## Designing the Permission Structure
+
+I started by defining permissions as granular actions rather than broad categories:
+
+```typescript
+const PERMISSIONS = {
+  // Order permissions
+  'orders:create': ['customer', 'admin', 'manager'],
+  'orders:read': ['customer', 'admin', 'manager', 'kitchen', 'delivery'],
+  'orders:update': ['admin', 'manager', 'kitchen'],
+  'orders:delete': ['admin'],
+  
+  // Menu permissions
+  'menu:read': ['customer', 'admin', 'manager', 'kitchen'],
+  'menu:write': ['admin', 'manager'],
+  
+  // User management
+  'users:manage': ['admin'],
+} as const;
+```
+
+This approach lets me check specific actions rather than relying on role names throughout the codebase.
+
+## The Middleware Approach
+
+For Express routes, I created a middleware that checks permissions:
+
+```typescript
+const checkPermission = (permission: string) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const user = req.user;
+    
+    if (!user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    
+    const allowedRoles = PERMISSIONS[permission];
+    
+    if (!allowedRoles || !allowedRoles.includes(user.role)) {
+      return res.status(403).json({ error: 'Insufficient permissions' });
+    }
+    
+    next();
+  };
+};
+```
+
+Then applying it to routes becomes straightforward:
+
+```typescript
+router.post('/orders', checkPermission('orders:create'), createOrder);
+router.delete('/orders/:id', checkPermission('orders:delete'), deleteOrder);
+```
+
+## Handling Complex Scenarios
+
+Real applications often need more nuanced checks. For instance, customers should only see their own orders, while managers see all orders:
+
+```typescript
+const getOrders = async (req: Request, res: Response) => {
+  const { user } = req;
+  
+  let query = {};
+  
+  if (user.role === 'customer') {
+    query = { customerId: user.id };
+  } else if (user.role === 'delivery') {
+    query = { deliveryPersonId: user.id, status: 'out_for_delivery' };
+  }
+  // Managers and admins see all orders
+  
+  const orders = await Order.find(query);
+  res.json(orders);
+};
+```
+
+## Token-Based Authentication
+
+For the JWT implementation, I include the role in the token payload but always verify against the database for sensitive operations:
+
+```typescript
+const generateToken = (user: User) => {
+  return jwt.sign(
+    { 
+      id: user._id, 
+      role: user.role,
+      version: user.tokenVersion // For invalidation
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+};
+```
+
+The `tokenVersion` field is key — incrementing it invalidates all existing tokens for that user, useful when roles change or security concerns arise.
+
+## Frontend Considerations
+
+On the React side, I store the user's permissions and use them for conditional rendering:
+
+```typescript
+const usePermission = (permission: string) => {
+  const { user } = useAuth();
+  
+  if (!user) return false;
+  
+  const allowedRoles = PERMISSIONS[permission];
+  return allowedRoles?.includes(user.role) ?? false;
+};
+
+// Usage
+const CanDeleteOrder = () => {
+  const canDelete = usePermission('orders:delete');
+  
+  if (!canDelete) return null;
+  
+  return <DeleteButton />;
+};
+```
+
+## Lessons Learned
+
+Building this system taught me several things:
+
+1. **Start granular**: It's easier to combine permissions than to split them later
+2. **Don't trust the frontend**: Always validate permissions server-side
+3. **Plan for change**: Roles and permissions will evolve; make them configurable
+4. **Log everything**: Permission denials should be logged for security auditing
+
+The RBAC system has been running in production for several months now, handling the access control for the entire catering operation smoothly.

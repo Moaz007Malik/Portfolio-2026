@@ -1,0 +1,560 @@
+import { db } from "../src/lib/db";
+import { projects, experiences, blogPosts, siteSettings } from "../src/lib/db/schema";
+
+const seedProjects = [
+  {
+    slug: "digital-youth-hub",
+    title: "Digital Youth Hub",
+    subtitle: "Prime Minister Youth Programme",
+    description:
+      "Enterprise-scale web application built from scratch for Pakistan's Prime Minister Youth Programme. Features complex user flows, dashboard analytics, and secure authentication serving thousands of users.",
+    fullDescription: {
+      overview: "The Digital Youth Hub is a comprehensive platform developed for the Prime Minister Youth Programme, designed to empower Pakistani youth through digital services and opportunities.",
+      problem: "The government needed a scalable, secure platform to manage youth programs, track applications, and provide services to thousands of users across Pakistan.",
+      approach: "Built using the MERN stack with TypeScript for type safety, implementing role-based access control, real-time dashboards, and optimized database queries for handling high traffic.",
+      features: [
+        "User authentication with multi-role access control",
+        "Real-time dashboard analytics",
+        "Application tracking and management",
+        "Document upload and verification system",
+        "Notification system for updates",
+      ],
+      results: "Successfully deployed and serving thousands of users with high availability and secure data handling.",
+    },
+    technologies: ["MERN Stack", "TypeScript", "MongoDB", "Node.js", "Express"],
+    category: "government",
+    image: "/projects/digital-youth-hub.webp",
+    blurDataURL: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAAUAmJYgCdAEO/hOMAAD++O9PvtGcov/LPDP/1fNv/if/xP89/+9ov/we/83/dfbP/6f/h/7IAA==",
+    link: null,
+    role: "Full Stack Developer",
+    year: "2025",
+    featured: true,
+    sortOrder: 1,
+  },
+  {
+    slug: "stackerra",
+    title: "Stackerra",
+    subtitle: "Software & Web Development Studio",
+    description:
+      "Official website for Stackerra, a software development studio specializing in custom POS systems (web and desktop, offline-first), headless CMS platforms, enterprise management software, and SEO-first websites.",
+    fullDescription: {
+      overview: "Stackerra is a software and web development studio that builds bespoke digital solutions with a focus on performance, security, and SEO optimization.",
+      approach: "Built with Next.js and React, featuring smooth animations, SEO-optimized architecture, and a clean, professional design that reflects the studio's expertise.",
+      features: [
+        "SEO-optimized architecture",
+        "Smooth scroll animations",
+        "Service showcase with pricing",
+        "Client testimonials carousel",
+        "Contact and inquiry forms",
+      ],
+    },
+    technologies: ["Next.js", "React", "Tailwind CSS", "Node.js"],
+    category: "portfolio",
+    image: "/projects/stackerra.webp",
+    blurDataURL: "data:image/webp;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAACXBIWXMAAAsSAAALEgHS3X78AAABDUlEQVQYlR3QzU7CQBQG0Hlb38W9K59CYyIsFCUKUkEoSqBYoJZSaGgnpT902pl7P6PLsz0iypGUXCiqaqNq3TRGazLERAAghgFPQ/Yk5YqYGWAi1prPJWcJixcPgwDLGD+S3QMHCVcNdI00RuhBtL/yezt+daTlyA9H2svjypfrtZyO48kwF+150Zqfel4xC9PP743jbvZR5iyzgZW+9QvR8c1DoDu7putX413uHcvtoV645n2i+5YRz3t6ivmqry6uT5d3Z1+qICoXaxrY1BuR6Ebc2tPtlm4887ijRUKr0MxcGs3IsknIGlHFm4IPFdIGRYNSIU4Rp5zlLAAwcKopy8q/iH9WylSqAfALF+0R632Po5wAAAAASUVORK5CYII=",
+    link: "https://www.stackerra.com/",
+    role: "Full Stack Developer",
+    year: "2025",
+    featured: true,
+    sortOrder: 2,
+  },
+  {
+    slug: "gumaan-design-studio",
+    title: "Gumaan Design Studio",
+    subtitle: "Architecture & Design Portfolio",
+    description:
+      "Elegant portfolio website for an interdisciplinary architecture and interior design practice. Features a monochrome aesthetic with sophisticated typography and immersive project galleries showcasing residential villas in Lahore.",
+    fullDescription: {
+      overview: "Gumaan Design Studio is an interdisciplinary design practice operating at the intersection of spatial architecture, visual identity, and material permanence.",
+      approach: "Developed with a focus on visual storytelling, featuring a monographic clarity that translates spatial design seamlessly into digital media.",
+      features: [
+        "Immersive project galleries",
+        "Sophisticated typography",
+        "Monochrome aesthetic",
+        "Smooth page transitions",
+        "Contact form integration",
+      ],
+    },
+    technologies: ["Next.js", "React", "Tailwind CSS", "Framer Motion"],
+    category: "portfolio",
+    image: "/projects/gumaan-design-studio.webp",
+    blurDataURL: "data:image/webp;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAACXBIWXMAAAsSAAALEgHS3X78AAABQUlEQVQYlQE2Acn+APv7+fz8+vv7+fn59vf38/n59/n59/r6+Pr69vn59gDk5OHl5OLp6efo5+Xv7+3m5ePm5uPw7+z8+/j6+fYAlJSRcHBtiouIf4B9kpKPf399bGxqv7+8////8/LvANPSz9va2NHQzdjY1cvLyKSkoZOTkLm5tsjIxb+/vAD///719PLw7+3x8e/z8vHd3dvZ2dfMy8nFxcLIyMUAwsLAxsXEwcHAvb28vL261tXTv769enp5p6emqqqpAE5OT25uboeHh0tLS0tLS62src3My5KSko6OjpKSkgBbW1tQUFBYWFheXl5bW1yfnp7Pz86WlpaCgoJzc3MAMjIyREREQUFBODg4MjIyV1dXqaindHR0YWFhNDQ0ACAgIFVVVXR0dGpqamVlZX18fK2sq3h4eF1dXTw8PLKfxC2s96C4AAAAAElFTkSuQmCC",
+    link: "https://gumaan-design-studio.vercel.app/",
+    role: "Full Stack Developer",
+    year: "2025",
+    featured: true,
+    sortOrder: 3,
+  },
+  {
+    slug: "dine-market",
+    title: "Dine Market",
+    subtitle: "E-commerce Platform",
+    description:
+      "Full-featured e-commerce platform with product catalog, shopping cart, secure checkout, and order management. Built with modern React patterns and optimized for performance.",
+    fullDescription: {
+      overview: "Dine Market is a comprehensive e-commerce solution designed for retail businesses, offering a seamless shopping experience.",
+      features: [
+        "Product catalog with filtering",
+        "Shopping cart functionality",
+        "Secure checkout process",
+        "Order management system",
+        "Responsive design",
+      ],
+    },
+    technologies: ["Next.js", "React", "Tailwind CSS", "API Integration"],
+    category: "ecommerce",
+    image: "/projects/dine-market.webp",
+    blurDataURL: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAAUAmJYgCdAEO/hOcAAD++PBQ4P8q/8C8//7P2r/5P/z3/pP/t/85/8X/bf/N/+P/4f+6AA==",
+    link: null,
+    role: "Full Stack Developer",
+    year: "2024",
+    featured: true,
+    sortOrder: 4,
+  },
+  {
+    slug: "maham-fashion-stores",
+    title: "Maham Fashion Stores",
+    subtitle: "E-commerce Platform",
+    description:
+      "Complete e-commerce solution for a fashion retail brand. Features product filtering, wishlist, responsive design, and seamless user experience across all devices.",
+    fullDescription: {
+      overview: "Maham Fashion Stores is an online fashion retail platform offering a curated collection of clothing and accessories.",
+      features: [
+        "Product filtering and search",
+        "Wishlist functionality",
+        "Responsive mobile-first design",
+        "Size and color variants",
+        "Order tracking",
+      ],
+    },
+    technologies: ["React", "Node.js", "MongoDB", "Express"],
+    category: "ecommerce",
+    image: "/projects/maham-fashion.webp",
+    blurDataURL: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAAUAmJYgCdAEO/hN8AAD++PCw4X/K38C//7Pyr/4//y//pf/s/8x/8H/bf/L/+H/4f+2AA==",
+    link: null,
+    role: "Full Stack Developer",
+    year: "2024",
+    featured: true,
+    sortOrder: 5,
+  },
+  {
+    slug: "rs-movers",
+    title: "RS Movers",
+    subtitle: "Lead Generation Platform",
+    description:
+      "Professional lead generation website for a moving company. Optimized for conversions with quote request forms, service listings, and contact management.",
+    fullDescription: {
+      overview: "RS Movers is a lead generation website designed to help a moving company acquire new customers through an optimized online presence.",
+      features: [
+        "Quote request forms",
+        "Service listings",
+        "Contact management",
+        "SEO optimization",
+        "Mobile-responsive design",
+      ],
+    },
+    technologies: ["Next.js", "Tailwind CSS", "API Integration"],
+    category: "other",
+    image: "/projects/rs-movers.webp",
+    blurDataURL: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAAUAmJYgCdAEO/hN0AAD++O/w/v9K/8S8/97P2v/5X/03/pf/u/85/8X/bP/N/+P/4f+6AA==",
+    link: "https://rsmovers.vercel.app",
+    role: "Full Stack Developer",
+    year: "2024",
+    featured: true,
+    sortOrder: 6,
+  },
+  {
+    slug: "pmyb-als",
+    title: "PMYB&ALS",
+    subtitle: "Government Platform",
+    description:
+      "Enhanced the Prime Minister Youth Business & Agriculture Loan Scheme platform with new features, REST API integrations, resolving production issues, and optimizing application performance.",
+    fullDescription: {
+      overview: "PMYB&ALS is a government initiative providing loans to young entrepreneurs and farmers across Pakistan.",
+      approach: "Worked on enhancing the existing platform with new features, API integrations, and performance optimizations.",
+      features: [
+        "REST API integrations",
+        "Performance optimization",
+        "Bug fixes and improvements",
+        "New feature development",
+      ],
+    },
+    technologies: ["MERN Stack", "TypeScript", "MongoDB"],
+    category: "government",
+    link: null,
+    role: "Full Stack Developer",
+    year: "2025",
+    featured: false,
+    sortOrder: 7,
+  },
+  {
+    slug: "erp-crm-systems",
+    title: "ERP & CRM Systems",
+    subtitle: "Enterprise Software",
+    description:
+      "Enterprise resource planning and customer relationship management systems with RBAC, authentication, dashboards, reporting modules, and workflow automation.",
+    fullDescription: {
+      overview: "Custom enterprise software solutions for business process management and customer relationship tracking.",
+      features: [
+        "Role-based access control (RBAC)",
+        "Dashboard analytics",
+        "Reporting modules",
+        "Workflow automation",
+        "User authentication",
+      ],
+    },
+    technologies: ["Node.js", "Express", "SQL Server"],
+    category: "enterprise",
+    link: null,
+    role: "Full Stack Developer",
+    year: "2025",
+    featured: false,
+    sortOrder: 8,
+  },
+  {
+    slug: "university-management-system",
+    title: "University Management System",
+    subtitle: "NETSOL Technologies",
+    description:
+      "Comprehensive university management solution developed during internship, featuring student records, course management, and administrative dashboards.",
+    fullDescription: {
+      overview: "A university management system built during internship at NETSOL Technologies as part of the Financial Suite department.",
+      features: [
+        "Student records management",
+        "Course management",
+        "Administrative dashboards",
+        "REST API integration",
+        "Responsive UI",
+      ],
+    },
+    technologies: ["Angular", ".NET Core", "SQL Server", "REST APIs"],
+    category: "enterprise",
+    link: null,
+    role: "Software Engineering Intern",
+    year: "2025",
+    featured: false,
+    sortOrder: 9,
+  },
+];
+
+const seedExperiences = [
+  {
+    slug: "stackerra",
+    company: "Stackerra",
+    role: null, // No title confirmed yet
+    location: "Remote",
+    period: "Present",
+    description: "Software and web development studio specializing in custom POS systems (web and desktop, offline-first), headless CMS platforms, enterprise/management software, and SEO-first websites.",
+    achievements: [
+      "Building custom POS systems with offline-first capabilities for web and desktop",
+      "Developing headless CMS platforms and enterprise management software",
+      "Creating SEO-optimized websites with React, Next.js, and Node.js",
+    ],
+    technologies: ["React", "Next.js", "Node.js", "TypeScript", "Tailwind CSS"],
+    companyUrl: "https://www.stackerra.com/",
+    current: true,
+    sortOrder: 1,
+  },
+  {
+    slug: "corvit-networks",
+    company: "Corvit Networks",
+    role: "Full Stack Software Engineer",
+    location: "Lahore, Pakistan",
+    period: "Oct 2025 — Present",
+    description: "Building enterprise-scale applications for government and corporate clients using the MERN stack.",
+    achievements: [
+      "Built the Digital Youth Hub (Prime Minister Youth Programme) from scratch using the MERN Stack",
+      "Enhanced PMYB&ALS by implementing new features, integrating REST APIs, resolving production issues, and optimizing application performance",
+      "Developed enterprise ERP and CRM systems featuring RBAC, authentication, dashboards, reporting modules, and workflow automation",
+      "Collaborated with cross-functional teams using Agile methodologies to deliver scalable and secure software solutions",
+    ],
+    technologies: ["Node.js", "Express", "TypeScript", "MongoDB", "SQL Server"],
+    current: true,
+    sortOrder: 2,
+  },
+  {
+    slug: "netsol-technologies",
+    company: "NETSOL Technologies",
+    role: "Software Engineering Intern",
+    location: "Lahore, Pakistan",
+    period: "May 2025 — Jul 2025",
+    description: "Worked in the NETSOL Financial Suite department on enterprise software development.",
+    achievements: [
+      "Developed a University Management System using Angular, .NET Core, SQL Server, and REST APIs",
+      "Designed responsive user interfaces and collaborated with senior engineers on production-grade applications",
+      "Applied Agile methodologies, Git version control, and software engineering best practices",
+    ],
+    technologies: ["Angular", ".NET Core", "SQL Server", "REST APIs"],
+    companyUrl: "https://www.netsoltech.com/",
+    current: false,
+    sortOrder: 3,
+  },
+  {
+    slug: "metadiligence",
+    company: "MetaDiligence",
+    role: "Web Development Instructor",
+    location: "Lahore, Pakistan",
+    period: "Feb 2025 — Jun 2025",
+    description: "Mentored students in full-stack web development with the MERN stack.",
+    achievements: [
+      "Delivered hands-on training in HTML, CSS, JavaScript, React.js, Node.js, and MongoDB",
+      "Mentored students through full-stack MERN projects and modern web development practices",
+      "Conducted code reviews, debugging sessions, and career guidance for aspiring developers",
+      "Designed practical assignments focused on real-world software engineering concepts",
+    ],
+    technologies: ["React", "Node.js", "MongoDB", "JavaScript", "HTML/CSS"],
+    current: false,
+    sortOrder: 4,
+  },
+  {
+    slug: "asplotech",
+    company: "Asplotech",
+    role: "Web Developer",
+    location: "Remote",
+    period: "Oct 2024 — Dec 2024",
+    description: "Developed responsive web applications using modern JavaScript frameworks.",
+    achievements: [
+      "Built reusable UI components and integrated REST APIs into production applications",
+      "Worked closely with designers and developers to deliver high-quality user experiences",
+      "Fixed bugs, improved performance, and contributed to multiple client projects",
+    ],
+    technologies: ["JavaScript", "React", "REST APIs", "CSS"],
+    current: false,
+    sortOrder: 5,
+  },
+];
+
+const seedBlogPosts = [
+  {
+    slug: "building-mern-catering-platform-rbac",
+    title: "Building a MERN Catering Platform with Role-Based Access Control",
+    excerpt: "A deep dive into architecting a full-stack catering management system with secure RBAC, real-time order tracking, and scalable microservices.",
+    content: `# Building a MERN Catering Platform with Role-Based Access Control
+
+In this post, I'll walk through the architecture decisions and implementation details of building a comprehensive catering management platform using the MERN stack.
+
+## The Challenge
+
+The client needed a system that could handle:
+- Multiple user roles (Admin, Caterer, Customer, Delivery)
+- Real-time order tracking
+- Inventory management
+- Secure payment processing
+
+## Architecture Overview
+
+We chose a microservices architecture with the following components:
+
+1. **API Gateway** - Kong for routing and rate limiting
+2. **Auth Service** - JWT-based authentication with refresh tokens
+3. **Order Service** - Real-time order management with Socket.io
+4. **Inventory Service** - Stock management and alerts
+5. **Payment Service** - Stripe integration
+
+## Role-Based Access Control
+
+The RBAC system uses a hierarchical permission model:
+
+\`\`\`javascript
+const permissions = {
+  admin: ['read', 'write', 'delete', 'manage-users'],
+  caterer: ['read', 'write', 'manage-orders'],
+  customer: ['read', 'create-orders'],
+  delivery: ['read', 'update-delivery-status']
+};
+\`\`\`
+
+## Key Takeaways
+
+1. Start with a solid authentication foundation
+2. Use middleware for permission checking
+3. Implement audit logging for sensitive operations
+4. Test edge cases thoroughly
+
+The project is now serving thousands of orders daily with 99.9% uptime.`,
+    coverImage: null,
+    tags: ["MERN Stack", "RBAC", "Node.js", "MongoDB", "Architecture"],
+    author: "Moaz Munawar",
+    published: true,
+    publishedAt: new Date("2024-11-15"),
+    readingTime: 8,
+  },
+  {
+    slug: "nextjs-performance-seo-optimization",
+    title: "Next.js Performance & SEO Optimization: A Complete Guide",
+    excerpt: "Learn how to optimize your Next.js application for lightning-fast performance and top search engine rankings.",
+    content: `# Next.js Performance & SEO Optimization: A Complete Guide
+
+Performance and SEO go hand in hand. In this guide, I'll share the techniques I use to build fast, SEO-friendly Next.js applications.
+
+## Image Optimization
+
+Next.js Image component is powerful, but there's more you can do:
+
+\`\`\`jsx
+<Image
+  src={image}
+  alt={alt}
+  fill
+  sizes="(max-width: 768px) 100vw, 50vw"
+  placeholder="blur"
+  blurDataURL={blurUrl}
+  priority={aboveFold}
+/>
+\`\`\`
+
+## Core Web Vitals
+
+Focus on these metrics:
+
+- **LCP** (Largest Contentful Paint) - Optimize images, fonts
+- **FID** (First Input Delay) - Minimize JavaScript
+- **CLS** (Cumulative Layout Shift) - Reserve space for dynamic content
+
+## SEO Best Practices
+
+1. Use generateMetadata for dynamic pages
+2. Implement JSON-LD structured data
+3. Create a comprehensive sitemap.ts
+4. Add proper Open Graph tags
+
+## Results
+
+After implementing these optimizations:
+- Lighthouse Performance: 95+
+- SEO Score: 100
+- Mobile Speed Index: Under 2 seconds
+
+The key is measuring, iterating, and staying up to date with best practices.`,
+    coverImage: null,
+    tags: ["Next.js", "SEO", "Performance", "Web Vitals", "Optimization"],
+    author: "Moaz Munawar",
+    published: true,
+    publishedAt: new Date("2024-10-28"),
+    readingTime: 6,
+  },
+  {
+    slug: "keep-alive-uptime-monitoring-nodejs",
+    title: "Building a Keep-Alive Uptime Monitoring System in Node.js",
+    excerpt: "How I built a lightweight uptime monitoring system to keep my hobby projects alive on free-tier hosting.",
+    content: `# Building a Keep-Alive Uptime Monitoring System in Node.js
+
+Free-tier hosting platforms often spin down inactive applications. Here's how I built a system to keep them alive.
+
+## The Problem
+
+Services like Render, Railway, and Heroku spin down free apps after 15-30 minutes of inactivity. This results in:
+- Slow cold starts (30+ seconds)
+- Poor user experience
+- Missed webhook deliveries
+
+## The Solution
+
+A lightweight Node.js service that:
+1. Pings your endpoints at regular intervals
+2. Logs response times and status codes
+3. Sends alerts on failures
+4. Provides a dashboard for monitoring
+
+## Implementation
+
+\`\`\`javascript
+const axios = require('axios');
+const cron = require('node-cron');
+
+const endpoints = [
+  'https://app1.example.com/health',
+  'https://app2.example.com/api/ping',
+];
+
+cron.schedule('*/5 * * * *', async () => {
+  for (const url of endpoints) {
+    const start = Date.now();
+    try {
+      const res = await axios.get(url, { timeout: 10000 });
+      console.log(\`\${url}: \${res.status} in \${Date.now() - start}ms\`);
+    } catch (error) {
+      console.error(\`\${url}: FAILED - \${error.message}\`);
+      // Send alert
+    }
+  }
+});
+\`\`\`
+
+## Hosting the Monitor
+
+The irony is you need a host that doesn't sleep. Options:
+- GitHub Actions (cron workflow)
+- Cloudflare Workers (free tier)
+- Always-on VPS ($5/month)
+
+## Results
+
+My free-tier apps now stay warm with consistent sub-second response times.`,
+    coverImage: null,
+    tags: ["Node.js", "DevOps", "Monitoring", "Uptime", "Free Tier"],
+    author: "Moaz Munawar",
+    published: true,
+    publishedAt: new Date("2024-09-10"),
+    readingTime: 5,
+  },
+];
+
+const seedSettings = [
+  { key: "heroTitle", value: "Hi, I'm Moaz" },
+  { key: "heroSubtitle", value: "Full Stack Engineer" },
+  { key: "heroDescription", value: "I build enterprise-grade web applications with modern technologies. Currently crafting digital experiences at Corvit Networks & Stackerra." },
+  { key: "email", value: "moazmalik.dev@gmail.com" },
+  { key: "linkedIn", value: "https://www.linkedin.com/in/moaz-malik-dev/" },
+  { key: "github", value: "https://github.com/Moaz007Malik" },
+  { key: "location", value: "Lahore, Pakistan" },
+  { key: "footerText", value: "© 2025 Moaz Munawar. All rights reserved." },
+];
+
+async function seed() {
+  console.log("🌱 Seeding database...\n");
+
+  try {
+    // Clear existing data
+    console.log("Clearing existing data...");
+    await db.delete(projects);
+    await db.delete(experiences);
+    await db.delete(blogPosts);
+    await db.delete(siteSettings);
+
+    // Seed projects
+    console.log("Seeding projects...");
+    for (const project of seedProjects) {
+      await db.insert(projects).values(project);
+      console.log(`  ✓ ${project.title}`);
+    }
+
+    // Seed experiences
+    console.log("\nSeeding experiences...");
+    for (const exp of seedExperiences) {
+      await db.insert(experiences).values(exp);
+      console.log(`  ✓ ${exp.company}`);
+    }
+
+    // Seed blog posts
+    console.log("\nSeeding blog posts...");
+    for (const post of seedBlogPosts) {
+      await db.insert(blogPosts).values(post);
+      console.log(`  ✓ ${post.title}`);
+    }
+
+    // Seed site settings
+    console.log("\nSeeding site settings...");
+    for (const setting of seedSettings) {
+      await db.insert(siteSettings).values(setting);
+      console.log(`  ✓ ${setting.key}`);
+    }
+
+    console.log("\n✅ Database seeded successfully!");
+  } catch (error) {
+    console.error("❌ Seeding failed:", error);
+    process.exit(1);
+  }
+}
+
+seed();
