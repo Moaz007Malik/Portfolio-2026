@@ -187,6 +187,7 @@ export default function RootLayout({
       </head>
       <body
         className={`${outfit.variable} ${syne.variable} font-sans antialiased`}
+        suppressHydrationWarning
       >
         <Providers>
           <SiteChrome />
