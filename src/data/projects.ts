@@ -378,6 +378,7 @@ export const projects: Project[] = [
   {
     id: 14,
     slug: "judy",
+    repoLink: "https://github.com/Moaz007Malik/Judy",
     title: "Judy",
     subtitle: "Executive AI Partner & Desktop Assistant",
     description:
