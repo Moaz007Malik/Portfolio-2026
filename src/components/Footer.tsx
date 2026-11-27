@@ -1,13 +1,19 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
 
   return (
     <footer className="py-8 px-6 border-t border-border bg-background">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="text-muted text-sm">
-          © {currentYear} Moaz Munawar. All rights reserved.
+          © {currentYear ?? ""} Moaz Munawar. All rights reserved.
         </div>
 
         <div className="flex items-center gap-6 text-sm text-muted">
@@ -20,7 +26,7 @@ export default function Footer() {
             LinkedIn
           </a>
           <a
-            href="https://github.com/moaz-malik"
+            href="https://github.com/Moaz007Malik"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-accent transition-colors"

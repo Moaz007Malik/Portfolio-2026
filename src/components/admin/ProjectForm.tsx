@@ -50,7 +50,7 @@ export default function ProjectForm({ project, onSave, onCancel }: Props) {
     link: project?.link || "",
     repoLink: project?.repoLink || "",
     role: project?.role || "",
-    year: project?.year || new Date().getFullYear().toString(),
+    year: project?.year || "",
     featured: project?.featured || false,
     sortOrder: project?.sortOrder || 0,
   });
