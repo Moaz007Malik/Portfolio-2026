@@ -235,6 +235,164 @@ const seedProjects = [
     featured: false,
     sortOrder: 9,
   },
+  {
+    slug: "tubetone",
+    title: "Tubetone",
+    subtitle: "Windows Media Toolkit",
+    description:
+      "A subscription Windows app with a license API, public website, and admin. Downloads and conversion run on the PC via yt-dlp and ffmpeg — paste links from YouTube, Spotify, SoundCloud and more, save MP3/MP4, convert folders, and keep everything local with no cloud upload.",
+    fullDescription: {
+      overview:
+        "Tubetone (also presented on the marketing site as YTMP) is a local media toolkit for Windows. The product path is a Windows desktop app plus a license API, public website, and admin dashboard. Media download and conversion run on the user's machine rather than in the cloud.",
+      approach:
+        "The SaaS path is three Next.js apps (website, admin, and a Prisma license API) and a Windows launcher/installer. Production uses Postgres for the license API. An older optional yt-dlp media server exists separately from the license product.",
+      features: [
+        "Windows app for pasting YouTube, Spotify, and SoundCloud links and saving MP3/MP4 offline",
+        "Local conversion with yt-dlp and ffmpeg — no cloud upload of media files",
+        "Online license activation (subscribe, install, then create exports on the machine)",
+        "Public marketing site with pricing, docs, and download",
+        "Admin dashboard for marking orders paid and issuing license keys",
+      ],
+    },
+    technologies: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Python", "yt-dlp"],
+    category: "saas",
+    image: "/projects/tubetone/cover.webp",
+    blurDataURL: "data:image/webp;base64,UklGRjAAAABXRUJQVlA4ICQAAACQAQCdASoKAAUAA4BaJZwAAp0LKOAA/vXXKrE2Zd38Dsl4AAA=",
+    link: "https://tubetone.vercel.app",
+    repoLink: "https://github.com/Moaz007Malik/Tubetone",
+    featured: false,
+    sortOrder: 10,
+  },
+  {
+    slug: "vrok",
+    title: "Vrok",
+    subtitle: "Social Publishing Platform",
+    description:
+      "Hybrid multimedia social publishing platform with an Electron desktop app and cloud SaaS. Publish from your disk and keep the files local — the desktop app stores file paths rather than video binaries, and the cloud receives upload logs and account state, not the video files themselves.",
+    fullDescription: {
+      overview:
+        "Vrok is a hybrid social publishing platform: an Electron desktop app for local media and a cloud SaaS for accounts, billing, licenses, and admin. The product tagline on the marketing site is 'Publish from your disk. Keep the files local.'",
+      approach:
+        "A monorepo with an Electron + React desktop app (Prisma and SQLite locally), an Express API with MongoDB, a Next.js landing site, and a React admin dashboard. Shared TypeScript contracts live in a workspace package. Social OAuth covers YouTube, Facebook, Instagram, TikTok, X, LinkedIn, Threads, and Pinterest.",
+      features: [
+        "Electron desktop app with local library, folder watcher, and upload queue",
+        "Social OAuth connections and publishing to major platforms",
+        "Local-first media: videos stay on disk; the cloud stores upload logs and account state",
+        "Subscriptions, licenses, coupons, and plans",
+        "Marketing site and admin dashboard for users, access grants, payments, and support",
+      ],
+    },
+    technologies: ["Electron", "React", "Next.js", "Express", "MongoDB", "TypeScript", "Tailwind CSS"],
+    category: "saas",
+    image: "/projects/vrok/cover.webp",
+    blurDataURL: "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACQAQCdASoKAAUAA4BaJZV2ARgAiwAA/vLBr8tt7Wf0GLwVLkyzDJ8AAAA=",
+    link: "https://vrok-site-delta.vercel.app",
+    featured: false,
+    sortOrder: 11,
+  },
+  {
+    slug: "freehits",
+    title: "FreeHits",
+    subtitle: "Keep-Alive & Uptime Monitoring",
+    description:
+      "A keep-alive monitoring service for developers and indie hackers. It sends periodic HTTP hits to keep free-tier cloud servers awake (Render, Railway, Supabase, Glitch, Fly.io, and custom APIs) and reduce container cold starts, with uptime analytics and downtime alerts.",
+    fullDescription: {
+      overview:
+        "FreeHits is a keep-alive and uptime monitoring engine built as a Next.js 14 app with a background worker and SQLite. The product is aimed at keeping free-tier backends from sleeping after idle timeouts.",
+      features: [
+        "Scheduled keep-alive pings on flexible intervals, including custom ones",
+        "Freemium limits: one free monitor per user, with Pro for more monitors and faster hits",
+        "Cloud presets for Render, Railway, Supabase, Glitch, Fly.io, and custom REST APIs",
+        "Live test-hit console for latency, status codes, headers, and payload previews",
+        "cURL importer, latency and uptime analytics, and hit logs",
+        "Discord, Slack, and custom webhook alerts, plus public status pages",
+      ],
+    },
+    technologies: ["Next.js", "Tailwind CSS", "SQLite", "Node.js"],
+    category: "saas",
+    image: "/projects/freehits/cover.webp",
+    blurDataURL: "data:image/webp;base64,UklGRjAAAABXRUJQVlA4ICQAAACwAQCdASoKAAUAA4BaJZwAAu18OOEAAP73uf6CYHzsncKwAAA=",
+    images: ["/projects/freehits/gallery-1.webp"],
+    link: "https://freehits-9ygi.onrender.com",
+    featured: false,
+    sortOrder: 12,
+  },
+  {
+    slug: "catering-management-system",
+    title: "Catering Management System",
+    subtitle: "Catering Management Solution",
+    description:
+      "A MERN stack enterprise application for catering operations, covering meal counting, waste management, nutrition tracking, delivery, menus, surveys, station ordering, QR systems, lounge screens, and analytics.",
+    fullDescription: {
+      overview:
+        "Catering Management Solution is a production-oriented MERN application for catering operations. Authentication uses JWT with role-based access control. The API is serverless-compatible and uses REST polling rather than WebSockets.",
+      features: [
+        "Meal count dashboard with breakfast/lunch counts and department stats",
+        "Waste recording, categorization, and cost analysis",
+        "Ingredients, recipes, and nutritional calculations",
+        "Delivery orders, tracking, and driver management",
+        "Digital menus, surveys, station ordering, and QR pickup/menu display",
+        "Allergy and nutrition warnings, plus lounge screen playlists",
+      ],
+    },
+    technologies: ["React", "Vite", "Tailwind CSS", "Redux", "Node.js", "Express", "MongoDB", "Mongoose"],
+    category: "enterprise",
+    image: "/projects/catering-management-system/cover.webp",
+    blurDataURL: "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoKAAYAA4BaJbACdAEUog0jLBoAAP7tDwxbIIVMqy+ur7VAkQLh+dAxr0+jMhf4eOdm5eYI7P09fVurExMg2aVAAAA=",
+    link: "https://catering-frontend-roan.vercel.app",
+    repoLink: "https://github.com/Moaz007Malik/Catering-Management-System",
+    featured: false,
+    sortOrder: 13,
+  },
+  {
+    slug: "judy",
+    title: "Judy",
+    subtitle: "Executive AI Partner & Desktop Assistant",
+    description:
+      "A local-first executive desktop assistant and autonomous partner for Windows, built with Python and PySide6. It includes wake-word listening, a lead finder, outreach tools, desktop automation, and local file search.",
+    fullDescription: {
+      overview:
+        "Judy is a high-performance, local-first executive desktop assistant for Windows. Settings and databases live in the Windows user profile, and cloud API keys and SMTP passwords are stored in Windows Credential Manager.",
+      features: [
+        "Continuous wake-word listening for 'Judy' or 'Hey Judy,' plus push-to-talk and local Windows SAPI5 text-to-speech",
+        "Lead Finder Studio for discovering businesses and extracting contacts into a local SQLite lead database",
+        "Outreach studio with AI-drafted pitches, templates, direct SMTP sending, or opening the default Windows mail client",
+        "Desktop automation: system diagnostics, a PowerShell runner, app launcher, screenshots, and web search",
+        "Local file intelligence with an SQLite FTS5 index over PDF, DOCX, TXT, Markdown, CSV, and log files",
+      ],
+    },
+    technologies: ["Python", "PySide6", "SQLite"],
+    category: "other",
+    image: "/projects/judy/cover.webp",
+    blurDataURL: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACwAQCdASoKAAUAA4BaJaACdADW0jEAAM47coP9aeYUkbVeXv1mKrGb/ACRK7n0M2Wpc+Vq0GYAAA==",
+    link: null,
+    featured: false,
+    sortOrder: 14,
+  },
+  {
+    slug: "mr-ays-ecommerce",
+    title: "Mr. AYS Ecommerce",
+    subtitle: "E-commerce App",
+    description:
+      "Full-stack e-commerce application with inventory management, user authentication, and payment integration.",
+    technologies: ["React", "Node.js", "MongoDB"],
+    category: "ecommerce",
+    link: null,
+    featured: false,
+    sortOrder: 15,
+  },
+  {
+    slug: "yz-associates",
+    title: "YZ Associates",
+    subtitle: "Business Website",
+    description:
+      "Professional corporate website with modern design, service showcase, and contact functionality.",
+    technologies: ["Next.js", "Tailwind CSS"],
+    category: "other",
+    link: null,
+    featured: false,
+    sortOrder: 16,
+  },
 ];
 
 const seedExperiences = [

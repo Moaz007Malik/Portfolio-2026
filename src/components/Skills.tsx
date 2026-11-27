@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { TechIcon, marqueeTechnologies } from "./TechIcon";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -62,21 +63,6 @@ const skillCategories = [
   },
 ];
 
-const marqueeSkills = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Node.js",
-  "MongoDB",
-  "Express",
-  "Tailwind",
-  "Git",
-  "REST APIs",
-  "SQL Server",
-  "Angular",
-  ".NET",
-];
-
 export default function Skills() {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -100,6 +86,8 @@ export default function Skills() {
 
     return () => ctx.revert();
   }, []);
+
+  const marqueeItems = [...marqueeTechnologies, ...marqueeTechnologies];
 
   return (
     <section
@@ -135,7 +123,11 @@ export default function Skills() {
               </h3>
               <div className="flex flex-wrap gap-3">
                 {category.skills.map((skill) => (
-                  <span key={skill} className="skill-tag px-4 py-2 rounded-full text-sm">
+                  <span
+                    key={skill}
+                    className="skill-tag inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm"
+                  >
+                    <TechIcon name={skill} className="w-4 h-4 shrink-0" />
                     {skill}
                   </span>
                 ))}
@@ -149,13 +141,16 @@ export default function Skills() {
             <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-background to-transparent z-10" />
             <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-background to-transparent z-10" />
 
-            <div className="marquee flex whitespace-nowrap">
-              {[...marqueeSkills, ...marqueeSkills].map((skill, index) => (
+            <div className="marquee flex items-center whitespace-nowrap" aria-hidden={false}>
+              {marqueeItems.map((skill, index) => (
                 <span
-                  key={index}
-                  className="text-6xl md:text-8xl font-bold text-foreground/5 mx-8"
+                  key={`${skill}-${index}`}
+                  className="marquee-logo mx-8 md:mx-12 inline-flex items-center justify-center text-foreground/15 hover:text-foreground/80 transition-colors duration-300"
+                  title={skill}
+                  aria-label={skill}
                 >
-                  {skill}
+                  <TechIcon name={skill} className="w-16 h-16 md:w-24 md:h-24" />
+                  <span className="sr-only">{skill}</span>
                 </span>
               ))}
             </div>

@@ -205,6 +205,47 @@ export default function ProjectForm({ project, onSave, onCancel }: Props) {
           />
         </div>
 
+        <div>
+          <label className="block text-sm font-medium text-zinc-300 mb-2">
+            Gallery Images
+          </label>
+          <div className="space-y-4">
+            {(form.images || []).map((url, index) => (
+              <div key={`gallery-${index}`} className="flex items-start gap-3">
+                <div className="flex-1">
+                  <ImageUpload
+                    value={url}
+                    onChange={(next) => {
+                      const images = [...(form.images || [])];
+                      images[index] = next;
+                      setForm({ ...form, images: images.filter(Boolean) });
+                    }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      images: (form.images || []).filter((_, i) => i !== index),
+                    })
+                  }
+                  className="px-3 py-2 text-sm text-zinc-400 hover:text-red-400"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setForm({ ...form, images: [...(form.images || []), ""] })}
+              className="px-4 py-2 text-sm border border-zinc-700 rounded-lg hover:border-lime-400 hover:text-lime-400 transition-colors"
+            >
+              Add gallery image
+            </button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-3 gap-6">
           <div>
             <label className="block text-sm font-medium text-zinc-300 mb-2">

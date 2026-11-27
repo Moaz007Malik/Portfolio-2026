@@ -224,6 +224,9 @@ body {
 }
 
 .skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border);
   transition: all 0.3s var(--ease-out-expo);

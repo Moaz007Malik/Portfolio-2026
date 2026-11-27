@@ -6,6 +6,7 @@ import gsap from "gsap";
 import Link from "next/link";
 import Image from "next/image";
 import type { Project } from "@/data/projects";
+import { TechIcon } from "@/components/TechIcon";
 
 interface Category {
   value: string;
@@ -117,7 +118,7 @@ export default function ProjectsPageClient({ projects, categories }: Props) {
                         src={project.image}
                         alt={project.title}
                         fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover object-top grayscale saturate-50 brightness-75 transition-[filter,transform] duration-500 ease-out group-hover:grayscale-0 group-hover:saturate-100 group-hover:brightness-100 group-hover:scale-105"
                         placeholder={project.blurDataURL ? "blur" : "empty"}
                         blurDataURL={project.blurDataURL}
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -125,11 +126,11 @@ export default function ProjectsPageClient({ projects, categories }: Props) {
                     ) : (
                       <div className="absolute inset-0 bg-gradient-to-br from-lime-400/20 to-emerald-500/20 flex items-center justify-center">
                         <span className="text-6xl font-bold text-lime-400/30">
-                          {project.id}
+                          {project.id.toString().padStart(2, "0")}
                         </span>
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <div className="absolute inset-0 bg-[#0a0a0a]/35 group-hover:bg-[#0a0a0a]/10 transition-colors duration-500" />
                   </div>
 
                   <div className="space-y-2">
@@ -146,14 +147,15 @@ export default function ProjectsPageClient({ projects, categories }: Props) {
                       {project.title}
                     </h3>
                     <p className="text-zinc-400 text-sm line-clamp-2">
-                      {project.description}
+                      {project.subtitle || project.description}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-2">
                       {project.technologies.slice(0, 3).map((tech) => (
                         <span
                           key={tech}
-                          className="px-2 py-1 text-xs bg-zinc-800 text-zinc-400 rounded"
+                          className="inline-flex items-center gap-1.5 px-2 py-1 text-xs bg-zinc-800 text-zinc-400 rounded"
                         >
+                          <TechIcon name={tech} className="w-3 h-3 shrink-0" />
                           {tech}
                         </span>
                       ))}

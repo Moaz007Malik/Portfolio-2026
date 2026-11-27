@@ -3,81 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Link from "next/link";
+import Image from "next/image";
+import { getFeaturedProjects } from "@/data/projects";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const projects = [
-  {
-    id: 1,
-    title: "Digital Youth Hub",
-    subtitle: "Prime Minister Youth Programme",
-    description:
-      "Enterprise-scale web application built from scratch for Pakistan's Prime Minister Youth Programme. Features complex user flows, dashboard analytics, and secure authentication.",
-    technologies: ["MERN Stack", "TypeScript", "MongoDB", "Node.js"],
-    image: "/projects/digital-youth-hub.jpg",
-    link: null,
-    featured: true,
-  },
-  {
-    id: 2,
-    title: "Dine Market",
-    subtitle: "E-commerce Platform",
-    description:
-      "Full-featured e-commerce platform with product catalog, shopping cart, secure checkout, and order management. Built with modern React patterns and optimized for performance.",
-    technologies: ["Next.js", "React", "Tailwind CSS", "API Integration"],
-    image: "/projects/dine-market.jpg",
-    link: "https://dine-market-ecommerce.vercel.app",
-    featured: true,
-  },
-  {
-    id: 3,
-    title: "Maham Fashion Stores",
-    subtitle: "E-commerce Platform",
-    description:
-      "Complete e-commerce solution for a fashion retail brand. Features product filtering, wishlist, responsive design, and seamless user experience.",
-    technologies: ["React", "Node.js", "MongoDB", "Express"],
-    image: "/projects/maham-fashion.jpg",
-    link: "https://maham-fashion-stores.vercel.app",
-    featured: true,
-  },
-  {
-    id: 4,
-    title: "RS Movers",
-    subtitle: "Lead Generation Platform",
-    description:
-      "Professional lead generation website for a moving company. Optimized for conversions with quote request forms, service listings, and contact management.",
-    technologies: ["Next.js", "Tailwind CSS", "API Integration"],
-    image: "/projects/rs-movers.jpg",
-    link: "https://rsmovers.vercel.app",
-    featured: true,
-  },
-  {
-    id: 5,
-    title: "Mr. AYS Ecommerce",
-    subtitle: "E-commerce App",
-    description:
-      "Full-stack e-commerce application with inventory management, user authentication, and payment integration.",
-    technologies: ["React", "Node.js", "MongoDB"],
-    image: "/projects/mr-ays.jpg",
-    link: null,
-    featured: false,
-  },
-  {
-    id: 6,
-    title: "YZ Associates",
-    subtitle: "Business Website",
-    description:
-      "Professional corporate website with modern design, service showcase, and contact functionality.",
-    technologies: ["Next.js", "Tailwind CSS"],
-    image: "/projects/yz-associates.jpg",
-    link: null,
-    featured: false,
-  },
-];
 
 export default function Projects() {
   const sectionRef = useRef<HTMLElement>(null);
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
+  const featuredProjects = getFeaturedProjects();
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -100,9 +35,6 @@ export default function Projects() {
     return () => ctx.revert();
   }, []);
 
-  const featuredProjects = projects.filter((p) => p.featured);
-  const otherProjects = projects.filter((p) => !p.featured);
-
   return (
     <section
       id="work"
@@ -124,22 +56,35 @@ export default function Projects() {
         <div className="projects-grid grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
           {featuredProjects.map((project) => (
             <div
-              key={project.id}
+              key={project.slug}
               className="project-card-wrapper"
               onMouseEnter={() => setHoveredProject(project.id)}
               onMouseLeave={() => setHoveredProject(null)}
             >
-              <div
-                className={`project-card relative aspect-[4/3] rounded-lg overflow-hidden group ${
-                  project.link ? "cursor-pointer" : ""
-                }`}
-                onClick={() => project.link && window.open(project.link, "_blank")}
+              <Link
+                href={`/projects/${project.slug}`}
+                className="project-card relative aspect-[4/3] rounded-lg overflow-hidden group cursor-pointer block"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/20 via-background to-background">
-                  <div className="absolute inset-0 flex items-center justify-center text-muted/20 text-9xl font-bold">
-                    {project.id.toString().padStart(2, "0")}
+                {project.image ? (
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover object-top grayscale saturate-50 brightness-75 transition-[filter,transform] duration-500 ease-out group-hover:grayscale-0 group-hover:saturate-100 group-hover:brightness-100 group-hover:scale-105"
+                    placeholder={project.blurDataURL ? "blur" : "empty"}
+                    blurDataURL={project.blurDataURL}
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-accent/20 via-background to-background">
+                    <div className="absolute inset-0 flex items-center justify-center text-muted/20 text-9xl font-bold">
+                      {project.id.toString().padStart(2, "0")}
+                    </div>
                   </div>
-                </div>
+                )}
+
+                <div className="absolute inset-0 bg-[#0a0a0a]/45 group-hover:bg-[#0a0a0a]/20 transition-colors duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
 
                 <div className="absolute inset-0 p-6 md:p-8 flex flex-col justify-end z-10">
                   <div
@@ -179,84 +124,49 @@ export default function Projects() {
                     ))}
                   </div>
 
-                  {project.link && (
-                    <div
-                      className={`mt-4 transition-all duration-500 ${
-                        hoveredProject === project.id
-                          ? "opacity-100 translate-y-0"
-                          : "opacity-0 translate-y-4"
-                      }`}
-                    >
-                      <span className="text-accent text-sm flex items-center gap-2">
-                        View Project
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <line x1="7" y1="17" x2="17" y2="7" />
-                          <polyline points="7 7 17 7 17 17" />
-                        </svg>
-                      </span>
-                    </div>
-                  )}
+                  <div
+                    className={`mt-4 transition-all duration-500 ${
+                      hoveredProject === project.id
+                        ? "opacity-100 translate-y-0"
+                        : "opacity-0 translate-y-4"
+                    }`}
+                  >
+                    <span className="text-accent text-sm flex items-center gap-2">
+                      View Project
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="7" y1="17" x2="17" y2="7" />
+                        <polyline points="7 7 17 7 17 17" />
+                      </svg>
+                    </span>
+                  </div>
                 </div>
 
                 <div className="absolute top-4 right-4 z-10">
-                  <span className="text-6xl md:text-8xl font-bold text-foreground/5">
+                  <span className="text-6xl md:text-8xl font-bold text-foreground/10">
                     {project.id.toString().padStart(2, "0")}
                   </span>
                 </div>
-              </div>
+              </Link>
             </div>
           ))}
         </div>
 
-        {otherProjects.length > 0 && (
-          <div className="mt-24">
-            <h3 className="text-xl font-semibold mb-8 text-muted">Other Projects</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {otherProjects.map((project) => (
-                <div
-                  key={project.id}
-                  className="p-6 border border-border rounded-lg hover:border-accent/50 transition-colors group"
-                >
-                  <span className="text-accent/40 text-sm font-mono">
-                    {project.id.toString().padStart(2, "0")}
-                  </span>
-                  <h4 className="text-lg font-bold mt-2 group-hover:text-accent transition-colors">
-                    {project.title}
-                  </h4>
-                  <p className="text-muted text-sm mt-1">{project.subtitle}</p>
-                  <div className="flex flex-wrap gap-1 mt-3">
-                    {project.technologies.slice(0, 3).map((tech) => (
-                      <span key={tech} className="text-xs text-muted/40">
-                        {tech}
-                        {project.technologies.indexOf(tech) < 2 && " • "}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         <div className="mt-20 text-center">
-          <p className="text-muted mb-4">Want to see more of my work?</p>
-          <a
-            href="https://github.com/moaz-malik"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-accent hover:underline"
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2 px-8 py-4 border border-foreground/20 text-foreground font-semibold text-sm uppercase tracking-widest hover:border-accent hover:text-accent transition-colors"
           >
-            View all projects on GitHub
+            See All
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -271,7 +181,7 @@ export default function Projects() {
               <line x1="7" y1="17" x2="17" y2="7" />
               <polyline points="7 7 17 7 17 17" />
             </svg>
-          </a>
+          </Link>
         </div>
       </div>
     </section>
