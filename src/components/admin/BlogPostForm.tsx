@@ -19,6 +19,14 @@ interface Post {
   faqs?: FaqDraft[];
   author: string;
   published: boolean;
+  publishedAt?: string | null;
+}
+
+function toDateInput(value?: string | null) {
+  if (!value) return new Date().toISOString().slice(0, 10);
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
+  return d.toISOString().slice(0, 10);
 }
 
 interface Props {
@@ -46,6 +54,7 @@ export default function BlogPostForm({ post, onSave, onCancel }: Props) {
         ],
     author: post?.author || "Moaz Munawar",
     published: post?.published || false,
+    publishedAt: toDateInput(post?.publishedAt),
   });
   const [tagInput, setTagInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -86,9 +95,13 @@ export default function BlogPostForm({ post, onSave, onCancel }: Props) {
           answer: faq.answer.trim(),
         }))
         .filter((faq) => faq.question && faq.answer);
+      const publishedAt =
+        form.published && form.publishedAt
+          ? new Date(`${form.publishedAt}T12:00:00.000Z`).toISOString()
+          : null;
       const body = post?.id
-        ? { ...form, faqs: cleanedFaqs, id: post.id }
-        : { ...form, faqs: cleanedFaqs };
+        ? { ...form, faqs: cleanedFaqs, publishedAt, id: post.id }
+        : { ...form, faqs: cleanedFaqs, publishedAt };
 
       const res = await fetch("/api/admin/blog", {
         method,
@@ -277,16 +290,28 @@ export default function BlogPostForm({ post, onSave, onCancel }: Props) {
           />
         </div>
 
-        <div className="flex items-center gap-4">
-          <label className="flex cursor-pointer items-center gap-2">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label className="mb-2 block text-sm font-medium text-zinc-300">Publish date</label>
             <input
-              type="checkbox"
-              checked={form.published}
-              onChange={(e) => setForm({ ...form, published: e.target.checked })}
-              className="h-5 w-5 rounded border-zinc-700 bg-zinc-800 text-lime-400 focus:ring-lime-400"
+              type="date"
+              value={typeof form.publishedAt === "string" ? form.publishedAt : toDateInput(null)}
+              onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-white focus:border-lime-400 focus:outline-none"
             />
-            <span>Publish immediately</span>
-          </label>
+            <p className="mt-1 text-xs text-zinc-500">Shown on the post and used for sorting / SEO dates.</p>
+          </div>
+          <div className="flex items-end">
+            <label className="flex cursor-pointer items-center gap-2 pb-3">
+              <input
+                type="checkbox"
+                checked={form.published}
+                onChange={(e) => setForm({ ...form, published: e.target.checked })}
+                className="h-5 w-5 rounded border-zinc-700 bg-zinc-800 text-lime-400 focus:ring-lime-400"
+              />
+              <span>Published</span>
+            </label>
+          </div>
         </div>
 
         {error && (

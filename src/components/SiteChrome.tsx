@@ -9,7 +9,7 @@ import { isAdminPathname } from "@/lib/admin-path";
 
 export default function SiteChrome() {
   const pathname = usePathname();
-  const isOps = isAdminPathname(pathname) || pathname?.startsWith("/admin");
+  const isOps = isAdminPathname(pathname);
   return (
     <>
       <InkCursor />

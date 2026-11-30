@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const ADMIN_BASE = (process.env.NEXT_PUBLIC_ADMIN_BASE_PATH || "mm-ops").replace(/^\/+|\/+$/g, "");
-
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -25,13 +23,6 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
-  },
-  async rewrites() {
-    // Public ops URL → internal /admin app routes
-    return [
-      { source: `/${ADMIN_BASE}`, destination: "/admin" },
-      { source: `/${ADMIN_BASE}/:path*`, destination: "/admin/:path*" },
-    ];
   },
 };
 

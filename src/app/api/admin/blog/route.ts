@@ -45,6 +45,12 @@ export async function POST(request: NextRequest) {
           .filter((item: { question: string; answer: string }) => item.question && item.answer)
       : [];
 
+    const publishedAt = data.published
+      ? data.publishedAt
+        ? new Date(data.publishedAt)
+        : new Date()
+      : null;
+
     const [newPost] = await requireDb().insert(blogPosts).values({
       slug: data.slug,
       title: data.title,
@@ -56,7 +62,7 @@ export async function POST(request: NextRequest) {
       readingTime,
       author: data.author || "Moaz Munawar",
       published: data.published || false,
-      publishedAt: data.published ? new Date() : null,
+      publishedAt,
     }).returning();
 
     revalidateTag(contentTags.blog, { expire: 0 });
@@ -81,8 +87,7 @@ export async function PUT(request: NextRequest) {
     const readingTime = Math.ceil(wordCount / 200);
 
     const existing = await requireDb().select().from(blogPosts).where(eq(blogPosts.id, data.id)).limit(1);
-    const wasPublished = existing[0]?.published;
-    
+
     const faqs = Array.isArray(data.faqs)
       ? data.faqs
           .map((item: { question?: string; answer?: string }) => ({
@@ -91,6 +96,13 @@ export async function PUT(request: NextRequest) {
           }))
           .filter((item: { question: string; answer: string }) => item.question && item.answer)
       : [];
+
+    let publishedAt: Date | null = null;
+    if (data.published) {
+      publishedAt = data.publishedAt
+        ? new Date(data.publishedAt)
+        : existing[0]?.publishedAt ?? new Date();
+    }
 
     const [updated] = await requireDb()
       .update(blogPosts)
@@ -105,7 +117,7 @@ export async function PUT(request: NextRequest) {
         readingTime,
         author: data.author,
         published: data.published,
-        publishedAt: data.published && !wasPublished ? new Date() : existing[0]?.publishedAt,
+        publishedAt,
         updatedAt: new Date(),
       })
       .where(eq(blogPosts.id, data.id))
