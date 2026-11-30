@@ -330,7 +330,14 @@ export async function getPublishedPost(slug: string): Promise<BlogPost | undefin
     }
 
     const markdown = stripLeadingTitle(row.content, row.title);
-    const faqs = extractFaqsFromMarkdown(markdown);
+    const storedFaqs = Array.isArray(row.faqs)
+      ? row.faqs.filter(
+          (item): item is FaqItem =>
+            Boolean(item && typeof item.question === "string" && typeof item.answer === "string" && item.question.trim() && item.answer.trim())
+        )
+      : [];
+    // Prefer structured admin FAQs; fall back to markdown FAQ block if present
+    const faqs = storedFaqs.length > 0 ? storedFaqs : extractFaqsFromMarkdown(markdown);
     const contentHtml = (await remark().use(html).process(markdown)).toString();
     return { ...toPostSummary(row), contentHtml, faqs };
   } catch (error) {

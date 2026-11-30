@@ -12,6 +12,7 @@ interface Post {
   content: string;
   coverImage: string | null;
   tags: string[];
+  faqs?: { question: string; answer: string }[];
   author: string;
   published: boolean;
   publishedAt: string | null;

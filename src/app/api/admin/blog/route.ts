@@ -36,6 +36,15 @@ export async function POST(request: NextRequest) {
     const wordCount = data.content?.split(/\s+/).length || 0;
     const readingTime = Math.ceil(wordCount / 200);
     
+    const faqs = Array.isArray(data.faqs)
+      ? data.faqs
+          .map((item: { question?: string; answer?: string }) => ({
+            question: String(item.question || "").trim(),
+            answer: String(item.answer || "").trim(),
+          }))
+          .filter((item: { question: string; answer: string }) => item.question && item.answer)
+      : [];
+
     const [newPost] = await requireDb().insert(blogPosts).values({
       slug: data.slug,
       title: data.title,
@@ -43,6 +52,7 @@ export async function POST(request: NextRequest) {
       content: data.content,
       coverImage: data.coverImage,
       tags: data.tags || [],
+      faqs,
       readingTime,
       author: data.author || "Moaz Munawar",
       published: data.published || false,
@@ -73,6 +83,15 @@ export async function PUT(request: NextRequest) {
     const existing = await requireDb().select().from(blogPosts).where(eq(blogPosts.id, data.id)).limit(1);
     const wasPublished = existing[0]?.published;
     
+    const faqs = Array.isArray(data.faqs)
+      ? data.faqs
+          .map((item: { question?: string; answer?: string }) => ({
+            question: String(item.question || "").trim(),
+            answer: String(item.answer || "").trim(),
+          }))
+          .filter((item: { question: string; answer: string }) => item.question && item.answer)
+      : [];
+
     const [updated] = await requireDb()
       .update(blogPosts)
       .set({
@@ -82,6 +101,7 @@ export async function PUT(request: NextRequest) {
         content: data.content,
         coverImage: data.coverImage,
         tags: data.tags,
+        faqs,
         readingTime,
         author: data.author,
         published: data.published,

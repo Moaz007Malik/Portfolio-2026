@@ -54,6 +54,7 @@ export const blogPosts = pgTable("blog_posts", {
   content: text("content").notNull(),
   coverImage: text("cover_image"),
   tags: json("tags").$type<string[]>().default([]),
+  faqs: json("faqs").$type<{ question: string; answer: string }[]>().default([]),
   readingTime: integer("reading_time"),
   author: text("author").default("Moaz Munawar"),
   published: boolean("published").default(false),

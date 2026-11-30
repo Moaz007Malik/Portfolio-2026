@@ -189,20 +189,39 @@ async function BlogPostDetails({ params }: Props) {
               <p className="label text-muted">Written by</p>
               <p className="mt-3 text-lg">{post.author}</p>
             </aside>
-            <div
-              className="prose prose-lg max-w-[72ch] dark:prose-invert md:col-span-9
-                prose-headings:font-normal prose-headings:uppercase prose-headings:tracking-[-0.02em]
-                prose-h2:mt-14 prose-h2:mb-5 prose-h2:text-3xl
-                prose-h3:mt-10 prose-h3:mb-4 prose-h3:text-2xl
-                prose-p:leading-relaxed prose-p:text-foreground/80
-                prose-a:text-foreground prose-a:underline-offset-4
-                prose-strong:font-semibold prose-strong:text-foreground
-                prose-code:rounded prose-code:bg-foreground/[0.07] prose-code:px-1.5 prose-code:py-0.5 prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none
-                prose-pre:rounded-none prose-pre:bg-[#141414]
-                prose-blockquote:border-foreground prose-blockquote:text-foreground/70
-                prose-li:text-foreground/80 prose-img:rounded-none"
-              dangerouslySetInnerHTML={{ __html: post.contentHtml }}
-            />
+            <div className="md:col-span-9">
+              <div
+                className="prose prose-lg max-w-[72ch] dark:prose-invert
+                  prose-headings:font-normal prose-headings:uppercase prose-headings:tracking-[-0.02em]
+                  prose-h2:mt-14 prose-h2:mb-5 prose-h2:text-3xl
+                  prose-h3:mt-10 prose-h3:mb-4 prose-h3:text-2xl
+                  prose-p:leading-relaxed prose-p:text-foreground/80
+                  prose-a:text-foreground prose-a:underline-offset-4
+                  prose-strong:font-semibold prose-strong:text-foreground
+                  prose-code:rounded prose-code:bg-foreground/[0.07] prose-code:px-1.5 prose-code:py-0.5 prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none
+                  prose-pre:rounded-none prose-pre:bg-[#141414]
+                  prose-blockquote:border-foreground prose-blockquote:text-foreground/70
+                  prose-li:text-foreground/80 prose-img:rounded-none"
+                dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+              />
+
+              {post.faqs.length > 0 && (
+                <section className="mt-16 max-w-[72ch] border-t border-border pt-12" aria-labelledby="post-faq">
+                  <p className="label text-muted">FAQ</p>
+                  <h2 id="post-faq" className="mt-4 text-3xl uppercase tracking-[-0.02em]">
+                    Frequently asked questions
+                  </h2>
+                  <dl className="mt-10 space-y-0">
+                    {post.faqs.map((faq) => (
+                      <div key={faq.question} className="border-t border-border py-7 last:border-b">
+                        <dt className="text-xl">{faq.question}</dt>
+                        <dd className="mt-3 text-lg leading-relaxed text-foreground/75">{faq.answer}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+            </div>
           </div>
 
           <nav className="mt-20 grid border-t border-border md:grid-cols-2" aria-label="More posts">
