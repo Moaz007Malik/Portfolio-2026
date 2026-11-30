@@ -77,6 +77,7 @@ export const metadata: Metadata = {
       },
     ],
   },
+  applicationName: "Moaz Malik",
   twitter: {
     card: "summary_large_image",
     title: "Moaz Munawar | Full Stack Software Engineer",
@@ -99,7 +100,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
     ],
     apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
@@ -151,8 +152,10 @@ function JsonLd() {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
-        name: "Moaz Munawar Portfolio",
+        name: "Moaz Malik",
+        alternateName: ["Moaz Malik Portfolio", "Moaz Munawar", "Moaz Munawar Portfolio"],
         publisher: { "@id": `${SITE_URL}/#person` },
+        inLanguage: "en",
       },
       {
         "@type": "ProfilePage",
