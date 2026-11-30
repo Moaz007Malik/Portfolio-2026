@@ -81,6 +81,23 @@ export const services = pgTable("services", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+/** Lightweight first-party analytics (free Neon storage). */
+export const analyticsEvents = pgTable("analytics_events", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  visitorId: text("visitor_id").notNull(),
+  type: text("type").notNull(), // pageview | click | section_view | scroll_depth | outbound
+  path: text("path").notNull(),
+  label: text("label"),
+  href: text("href"),
+  referrer: text("referrer"),
+  device: text("device"),
+  browser: text("browser"),
+  country: text("country"),
+  meta: json("meta").$type<Record<string, unknown>>().default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export type Project = typeof projects.$inferSelect;
 export type NewProject = typeof projects.$inferInsert;
 export type Experience = typeof experiences.$inferSelect;
@@ -89,3 +106,4 @@ export type BlogPost = typeof blogPosts.$inferSelect;
 export type NewBlogPost = typeof blogPosts.$inferInsert;
 export type SiteSetting = typeof siteSettings.$inferSelect;
 export type Service = typeof services.$inferSelect;
+export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;

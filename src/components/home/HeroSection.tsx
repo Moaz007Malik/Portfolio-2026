@@ -90,10 +90,11 @@ export default function HeroSection({ settings, ready }: Props) {
       <InkFluid
         className="absolute inset-0"
         active={ready}
-        strength={0.88}
+        ambient={false}
+        strength={0.72}
         seeds={[
-          [0.36, 0.6, 0.9, 0.004, -0.002],
-          [0.66, 0.4, 0.7, -0.003, 0.003],
+          [0.36, 0.6, 0.55, 0.003, -0.001],
+          [0.66, 0.4, 0.4, -0.002, 0.002],
         ]}
       />
 

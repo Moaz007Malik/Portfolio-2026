@@ -1,44 +1,46 @@
 import { Suspense } from "react";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { hasDatabase, requireDb, projects, experiences, blogPosts } from "@/lib/db";
-import { count, eq } from "drizzle-orm";
+import { hasDatabase, requireDb, projects, experiences, blogPosts, services } from "@/lib/db";
+import { count } from "drizzle-orm";
 import Link from "next/link";
+import { adminPath } from "@/lib/admin-path";
 
 async function DashboardStats() {
   const session = await auth();
 
   if (!session) {
-    redirect("/admin/login");
+    redirect(adminPath("login"));
   }
 
   let projectCount = 0;
+  let serviceCount = 0;
   let experienceCount = 0;
   let postCount = 0;
-  let publishedPostCount = 0;
 
   try {
     if (hasDatabase) {
       const db = requireDb();
       const [pc] = await db.select({ count: count() }).from(projects);
+      const [sc] = await db.select({ count: count() }).from(services);
       const [ec] = await db.select({ count: count() }).from(experiences);
       const [bc] = await db.select({ count: count() }).from(blogPosts);
-      const [ppc] = await db.select({ count: count() }).from(blogPosts).where(eq(blogPosts.published, true));
 
       projectCount = pc?.count || 0;
+      serviceCount = sc?.count || 0;
       experienceCount = ec?.count || 0;
       postCount = bc?.count || 0;
-      publishedPostCount = ppc?.count || 0;
     }
   } catch (e) {
     console.error("Failed to load dashboard stats:", e);
   }
 
   const stats = [
-    { label: "Projects", value: projectCount, href: "/admin/projects", color: "bg-blue-500" },
-    { label: "Experience", value: experienceCount, href: "/admin/experiences", color: "bg-green-500" },
-    { label: "Blog Posts", value: postCount, href: "/admin/blog", color: "bg-purple-500" },
-    { label: "Published", value: publishedPostCount, href: "/admin/blog", color: "bg-lime-500" },
+    { label: "Analytics", value: "↗", href: adminPath("analytics"), color: "bg-lime-500", isText: true },
+    { label: "Projects", value: projectCount, href: adminPath("projects"), color: "bg-blue-500" },
+    { label: "Services", value: serviceCount, href: adminPath("services"), color: "bg-orange-500" },
+    { label: "Experience", value: experienceCount, href: adminPath("experiences"), color: "bg-green-500" },
+    { label: "Blog Posts", value: postCount, href: adminPath("blog"), color: "bg-purple-500" },
   ];
 
   return (
@@ -49,10 +51,12 @@ async function DashboardStats() {
           href={stat.href}
           className="bg-zinc-900 rounded-xl p-6 border border-zinc-800 hover:border-zinc-700 transition-colors"
         >
-          <div className={`w-12 h-12 ${stat.color} rounded-lg flex items-center justify-center text-white text-xl font-bold mb-4`}>
+          <div
+            className={`mb-4 flex h-12 w-12 items-center justify-center rounded-lg text-xl font-bold text-white ${stat.color}`}
+          >
             {stat.value}
           </div>
-          <h3 className="text-zinc-400 text-sm">{stat.label}</h3>
+          <h3 className="text-sm text-zinc-400">{stat.label}</h3>
         </Link>
       ))}
     </>
@@ -62,10 +66,10 @@ async function DashboardStats() {
 function DashboardStatsFallback() {
   return (
     <>
-      {["Projects", "Experience", "Blog Posts", "Published"].map((label) => (
-        <div key={label} className="bg-zinc-900 rounded-xl p-6 border border-zinc-800">
-          <div className="w-12 h-12 bg-zinc-800 rounded-lg mb-4 animate-pulse" />
-          <h3 className="text-zinc-400 text-sm">{label}</h3>
+      {["Analytics", "Projects", "Services", "Experience", "Blog Posts"].map((label) => (
+        <div key={label} className="rounded-xl border border-zinc-800 bg-zinc-900 p-6">
+          <div className="mb-4 h-12 w-12 animate-pulse rounded-lg bg-zinc-800" />
+          <h3 className="text-sm text-zinc-400">{label}</h3>
         </div>
       ))}
     </>
@@ -75,41 +79,59 @@ function DashboardStatsFallback() {
 export default function AdminDashboard() {
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+      <h1 className="mb-8 text-3xl font-bold">Dashboard</h1>
+
+      <div className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-5">
         <Suspense fallback={<DashboardStatsFallback />}>
           <DashboardStats />
         </Suspense>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800">
-          <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-6">
+          <h2 className="mb-4 text-xl font-semibold">Quick Actions</h2>
           <div className="space-y-3">
             <Link
-              href="/admin/projects?new=true"
-              className="block w-full px-4 py-3 bg-lime-400/10 text-lime-400 rounded-lg hover:bg-lime-400/20 transition-colors"
+              href={adminPath("analytics")}
+              className="block w-full rounded-lg bg-lime-400/10 px-4 py-3 text-lime-400 transition-colors hover:bg-lime-400/20"
+            >
+              📈 Open Analytics
+            </Link>
+            <Link
+              href={`${adminPath("projects")}?new=true`}
+              className="block w-full rounded-lg bg-blue-400/10 px-4 py-3 text-blue-400 transition-colors hover:bg-blue-400/20"
             >
               + Add New Project
             </Link>
             <Link
-              href="/admin/blog?new=true"
-              className="block w-full px-4 py-3 bg-purple-400/10 text-purple-400 rounded-lg hover:bg-purple-400/20 transition-colors"
+              href={`${adminPath("services")}?new=true`}
+              className="block w-full rounded-lg bg-orange-400/10 px-4 py-3 text-orange-400 transition-colors hover:bg-orange-400/20"
+            >
+              + Add Service
+            </Link>
+            <Link
+              href={adminPath("resume")}
+              className="block w-full rounded-lg bg-sky-400/10 px-4 py-3 text-sky-400 transition-colors hover:bg-sky-400/20"
+            >
+              ↑ Upload Resume PDF
+            </Link>
+            <Link
+              href={`${adminPath("blog")}?new=true`}
+              className="block w-full rounded-lg bg-purple-400/10 px-4 py-3 text-purple-400 transition-colors hover:bg-purple-400/20"
             >
               + Write Blog Post
             </Link>
             <Link
-              href="/admin/experiences?new=true"
-              className="block w-full px-4 py-3 bg-blue-400/10 text-blue-400 rounded-lg hover:bg-blue-400/20 transition-colors"
+              href={`${adminPath("experiences")}?new=true`}
+              className="block w-full rounded-lg bg-emerald-400/10 px-4 py-3 text-emerald-400 transition-colors hover:bg-emerald-400/20"
             >
               + Add Experience
             </Link>
           </div>
         </div>
 
-        <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800">
-          <h2 className="text-xl font-semibold mb-4">Environment Status</h2>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-6">
+          <h2 className="mb-4 text-xl font-semibold">Environment Status</h2>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
               <span className="text-zinc-400">Database</span>
@@ -126,6 +148,10 @@ export default function AdminDashboard() {
             <div className="flex justify-between">
               <span className="text-zinc-400">Auth</span>
               <span className="text-green-400">Active</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-zinc-400">Ops path</span>
+              <span className="text-zinc-300">{adminPath()}</span>
             </div>
           </div>
         </div>

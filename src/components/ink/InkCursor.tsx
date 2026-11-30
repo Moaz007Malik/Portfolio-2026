@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePrefs } from "./prefs";
 
 export default function InkCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
+  const { motion } = usePrefs();
 
   useEffect(() => {
+    if (!motion) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const dot = dotRef.current;
     if (!dot) return;
 
@@ -15,12 +20,26 @@ export default function InkCursor() {
 
     const pos = { x: -100, y: -100, tx: -100, ty: -100 };
     let raf = 0;
+    let running = false;
 
     const render = () => {
       pos.x += (pos.tx - pos.x) * 0.3;
       pos.y += (pos.ty - pos.y) * 0.3;
       dot.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      const settled = Math.abs(pos.tx - pos.x) < 0.1 && Math.abs(pos.ty - pos.y) < 0.1;
+      if (settled) {
+        running = false;
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(render);
+    };
+
+    const kick = () => {
+      if (!running) {
+        running = true;
+        raf = requestAnimationFrame(render);
+      }
     };
 
     const onMove = (e: PointerEvent) => {
@@ -28,6 +47,7 @@ export default function InkCursor() {
       pos.tx = e.clientX;
       pos.ty = e.clientY;
       dot.dataset.visible = "true";
+      kick();
     };
     const onOver = (e: Event) => {
       const target = e.target as HTMLElement | null;
@@ -46,7 +66,6 @@ export default function InkCursor() {
     document.documentElement.addEventListener("pointerleave", onLeave);
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
-    raf = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -57,7 +76,9 @@ export default function InkCursor() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
     };
-  }, []);
+  }, [motion]);
+
+  if (!motion) return null;
 
   return (
     <div

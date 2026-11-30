@@ -30,12 +30,17 @@ export default async function PageShell({ children }: { children: ReactNode }) {
           <a href={`mailto:${settings.email}`} className="hover-line justify-self-start">
             {settings.email}
           </a>
-          <span className="flex gap-5">
+          <span className="flex flex-wrap gap-5">
             {socials.map((s) => (
               <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="hover-line">
                 {s.label} ↗
               </a>
             ))}
+            {settings.resume && (
+              <Link href="/resume" className="hover-line">
+                Resume ↓
+              </Link>
+            )}
           </span>
           <span className="md:pr-24 md:text-right">{settings.footerText}</span>
         </div>

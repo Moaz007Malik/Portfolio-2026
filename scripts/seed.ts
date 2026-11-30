@@ -1,6 +1,6 @@
 import "./load-env";
 import { requireDb } from "../src/lib/db";
-import { projects, experiences, blogPosts, siteSettings } from "../src/lib/db/schema";
+import { projects, experiences, blogPosts, siteSettings, services } from "../src/lib/db/schema";
 
 const db = requireDb();
 
@@ -660,6 +660,41 @@ My free-tier apps now stay warm with consistent sub-second response times.`,
   },
 ];
 
+const seedServices = [
+  {
+    slug: "full-stack-web-apps",
+    title: "Full-stack web apps",
+    description:
+      "End-to-end product builds — auth, dashboards, APIs, and UIs that stay maintainable after launch. Suitable for startups, internal tools, and public platforms.",
+    features: [],
+    sortOrder: 0,
+  },
+  {
+    slug: "nextjs-mern-builds",
+    title: "Next.js & MERN builds",
+    description:
+      "Production Next.js frontends and MERN backends with TypeScript, clean architecture, and performance habits that help SEO and Core Web Vitals.",
+    features: [],
+    sortOrder: 1,
+  },
+  {
+    slug: "enterprise-government",
+    title: "Enterprise & government systems",
+    description:
+      "Role-based access, reporting, and high-trust workflows. Prior work includes national programme platforms serving real users at scale.",
+    features: [],
+    sortOrder: 2,
+  },
+  {
+    slug: "apis-integrations",
+    title: "APIs, integrations & hardening",
+    description:
+      "REST APIs, third-party integrations, bug fixes, and performance passes on existing codebases when you need a reliable engineer, not a rewrite for its own sake.",
+    features: [],
+    sortOrder: 3,
+  },
+];
+
 const seedSettings = [
   { key: "heroTitle", value: "Moaz Munawar" },
   { key: "heroSubtitle", value: "Full Stack Software Engineer" },
@@ -687,6 +722,7 @@ async function seed() {
     await db.delete(projects);
     await db.delete(experiences);
     await db.delete(blogPosts);
+    await db.delete(services);
     await db.delete(siteSettings);
 
     // Seed projects
@@ -708,6 +744,13 @@ async function seed() {
     for (const post of seedBlogPosts) {
       await db.insert(blogPosts).values(post);
       console.log(`  ✓ ${post.title}`);
+    }
+
+    // Seed services
+    console.log("\nSeeding services...");
+    for (const service of seedServices) {
+      await db.insert(services).values(service);
+      console.log(`  ✓ ${service.title}`);
     }
 
     // Seed site settings

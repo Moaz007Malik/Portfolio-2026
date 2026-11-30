@@ -169,11 +169,11 @@ html.dark body::before {
 }
 
 .ink-blob {
-  animation: ink-morph 6s ease-in-out infinite, ink-spin 18s linear infinite;
+  animation: ink-morph 10s ease-in-out infinite, ink-spin 36s linear infinite;
 }
 
 @keyframes gallery-in {
-  from { clip-path: inset(0 0 100% 0); transform: scale(1.06); }
+  from { clip-path: inset(0 0 100% 0); transform: scale(1.04); }
   to { clip-path: inset(0 0 0 0); transform: scale(1); }
 }
 
@@ -189,5 +189,9 @@ html[data-motion="off"] .ink-blob {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .ink-blob {
+    animation: none !important;
   }
 }

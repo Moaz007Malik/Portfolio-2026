@@ -181,7 +181,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: prefsBootScript }} />
         <JsonLd />
       </head>
-      <body className={`${uncutSans.variable} antialiased`}>
+      <body className={`${uncutSans.variable} antialiased`} suppressHydrationWarning>
         <Providers>
           {children}
           <Suspense fallback={null}>

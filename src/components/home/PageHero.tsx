@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { SplitChars } from "@/components/ink/text";
+import { usePrefs } from "@/components/ink/prefs";
 
 interface Props {
   title: string;
@@ -15,14 +16,16 @@ interface Props {
 
 export default function PageHero({ title, back, eyebrow, size = "xl", children }: Props) {
   const ref = useRef<HTMLElement>(null);
+  const { motion } = usePrefs();
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from("h1 .split-char", { yPercent: 115, duration: 1.3, ease: "expo.out", stagger: 0.025, delay: 0.1 });
-      gsap.from(".ph-fade", { autoAlpha: 0, y: 20, duration: 1, ease: "power3.out", stagger: 0.08, delay: 0.5 });
+      if (!motion) return;
+      gsap.from("h1 .split-char", { yPercent: 115, duration: 1.1, ease: "expo.out", stagger: 0.02, delay: 0.05 });
+      gsap.from(".ph-fade", { autoAlpha: 0, y: 16, duration: 0.8, ease: "power3.out", stagger: 0.06, delay: 0.35 });
     }, ref);
     return () => ctx.revert();
-  }, []);
+  }, [motion]);
 
   return (
     <header ref={ref} className="px-5 pt-28 md:px-8 md:pt-32">

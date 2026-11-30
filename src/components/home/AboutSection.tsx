@@ -131,12 +131,10 @@ export default function AboutSection({ settings, current }: Props) {
 
       {settings.resume && (
         <a
-          href={settings.resume}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/resume"
           className="label mt-14 inline-flex h-11 items-center gap-3 rounded-full border border-foreground px-6 transition-colors duration-500 hover:bg-foreground hover:text-background"
         >
-          Download résumé ↓
+          View résumé →
         </a>
       )}
     </section>

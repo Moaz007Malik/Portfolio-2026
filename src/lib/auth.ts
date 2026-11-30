@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { ADMIN_BASE, adminPath, isAdminPathname } from "@/lib/admin-path";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -45,21 +46,23 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   pages: {
-    signIn: "/admin/login",
+    signIn: adminPath("login"),
   },
   callbacks: {
     authorized: async ({ auth, request }) => {
-      const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
-      const isLoginPage = request.nextUrl.pathname === "/admin/login";
-      
-      if (isLoginPage) {
-        return true;
-      }
-      
-      if (isAdminRoute) {
-        return !!auth;
-      }
-      
+      const pathname = request.nextUrl.pathname;
+      // Cover both public rewrite URL (/mm-ops) and internal /admin
+      const isOps =
+        isAdminPathname(pathname) ||
+        pathname === "/admin" ||
+        pathname.startsWith("/admin/");
+      const isLogin =
+        pathname === adminPath("login") ||
+        pathname === "/admin/login" ||
+        pathname === `${ADMIN_BASE}/login`;
+
+      if (isLogin) return true;
+      if (isOps) return !!auth;
       return true;
     },
   },

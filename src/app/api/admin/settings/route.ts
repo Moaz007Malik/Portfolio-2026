@@ -13,12 +13,14 @@ export async function GET() {
 
   try {
     const all = await requireDb().select().from(siteSettings);
-    
+    const skip = new Set(["resumePdf", "resumeBlobPath"]);
+
     const settings: Record<string, unknown> = {};
     all.forEach((s) => {
+      if (skip.has(s.key)) return;
       settings[s.key] = s.value;
     });
-    
+
     return NextResponse.json(settings);
   } catch (error) {
     console.error("Error fetching settings:", error);
@@ -36,6 +38,9 @@ export async function PUT(request: NextRequest) {
     const data = await request.json();
     
     for (const [key, value] of Object.entries(data)) {
+      // PDF bytes live only via /api/admin/upload-resume
+      if (key === "resumePdf" || key === "resumeBlobPath") continue;
+
       const existing = await requireDb()
         .select()
         .from(siteSettings)

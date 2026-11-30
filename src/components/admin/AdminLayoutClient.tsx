@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { adminPath } from "@/lib/admin-path";
 import AdminSidebar from "./AdminSidebar";
 
 export default function AdminLayoutClient({
@@ -10,7 +11,7 @@ export default function AdminLayoutClient({
 }) {
   const pathname = usePathname();
 
-  if (pathname === "/admin/login") {
+  if (pathname === adminPath("login") || pathname === "/admin/login") {
     return <div className="bg-zinc-950 text-white min-h-screen">{children}</div>;
   }
 

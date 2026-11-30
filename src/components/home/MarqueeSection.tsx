@@ -11,12 +11,12 @@ const rows = [
   {
     items: ["React", "Next.js", "TypeScript", "Node.js", "MongoDB", "Express", "Tailwind CSS", "SQL Server", "Angular", ".NET"],
     className: "text-[15vw] md:text-[9.5vw]",
-    speed: 60,
+    speed: 28,
   },
   {
     items: ["Full stack development", "Enterprise applications", "REST APIs", "System design", "Government platforms", "E-commerce"],
     className: "text-[7vw] md:text-[3.6vw] text-muted",
-    speed: -45,
+    speed: -20,
   },
 ];
 

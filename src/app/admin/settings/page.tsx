@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import ImageUpload from "@/components/admin/ImageUpload";
+import ResumeUpload from "@/components/admin/ResumeUpload";
+import { adminPath } from "@/lib/admin-path";
 
 interface Settings {
   heroTitle?: string;
@@ -212,17 +214,22 @@ export default function AdminSettingsPage() {
                 className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400"
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-zinc-400 mb-2">
-                Resume URL
-              </label>
-              <input
-                type="url"
-                value={settings.resume || ""}
-                onChange={(e) => setSettings({ ...settings, resume: e.target.value })}
-                className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400"
-              />
-            </div>
+          </div>
+          <div className="mt-6">
+            <label className="mb-2 block text-sm font-medium text-zinc-400">
+              Resume (PDF)
+            </label>
+            <ResumeUpload
+              value={settings.resume || ""}
+              onChange={(url) => setSettings({ ...settings, resume: url })}
+            />
+            <p className="mt-2 text-xs text-zinc-500">
+              Stored free in Neon (PDF). Manage from{" "}
+              <a href={adminPath("resume")} className="text-lime-400 hover:underline">
+                Ops → Resume
+              </a>
+              . Public: /resume
+            </p>
           </div>
         </section>
 

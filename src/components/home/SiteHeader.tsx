@@ -8,8 +8,10 @@ import { lockScroll, scrollToTarget } from "@/components/ink/scroll";
 
 export const navLinks = [
   { label: "Work", href: "/#work" },
+  { label: "Services", href: "/services" },
   { label: "About", href: "/#about" },
   { label: "Experience", href: "/#experience" },
+  { label: "Resume", href: "/resume" },
   { label: "Writing", href: "/blog" },
   { label: "Contact", href: "/#contact" },
 ];
@@ -22,13 +24,19 @@ interface Props {
   alwaysCompact?: boolean;
 }
 
-export default function SiteHeader({ name, email, socials = [], alwaysCompact = false }: Props) {
+export default function SiteHeader({
+  name,
+  email,
+  socials = [],
+  alwaysCompact = false,
+}: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const compact = alwaysCompact || scrolled;
   const [first, ...rest] = name.split(" ");
+  const links = navLinks;
 
   useEffect(() => {
     if (alwaysCompact) return;
@@ -79,7 +87,7 @@ export default function SiteHeader({ name, email, socials = [], alwaysCompact = 
           <span className="block">{rest.join(" ")}</span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <Link key={link.href} href={link.href} onClick={(e) => go(e, link.href)} className="label hover-line">
               {link.label}
             </Link>
@@ -123,7 +131,7 @@ export default function SiteHeader({ name, email, socials = [], alwaysCompact = 
         data-lenis-prevent
       >
         <nav aria-label="Menu" className="flex flex-col">
-          {navLinks.map((link, i) => (
+          {links.map((link, i) => (
             <Link
               key={link.href}
               href={link.href}

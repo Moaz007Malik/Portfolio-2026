@@ -1,14 +1,15 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, ne } from "drizzle-orm";
 import { remark } from "remark";
 import html from "remark-html";
-import { db, projects, experiences, blogPosts, siteSettings } from "@/lib/db";
+import { db, projects, experiences, blogPosts, siteSettings, services } from "@/lib/db";
 
 export const contentTags = {
   projects: "projects",
   experiences: "experiences",
   blog: "blog",
   settings: "settings",
+  services: "services",
 } as const;
 
 export interface SiteSettings {
@@ -84,6 +85,16 @@ export interface Experience {
   isCurrent: boolean;
 }
 
+export interface ServiceItem {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  icon?: string;
+  features: string[];
+  sortOrder: number;
+}
+
 export interface BlogPostSummary {
   slug: string;
   title: string;
@@ -94,6 +105,41 @@ export interface BlogPostSummary {
   readingTime: number;
   author: string;
 }
+
+const defaultServices: Omit<ServiceItem, "id">[] = [
+  {
+    slug: "full-stack-web-apps",
+    title: "Full-stack web apps",
+    description:
+      "End-to-end product builds — auth, dashboards, APIs, and UIs that stay maintainable after launch. Suitable for startups, internal tools, and public platforms.",
+    features: [],
+    sortOrder: 0,
+  },
+  {
+    slug: "nextjs-mern-builds",
+    title: "Next.js & MERN builds",
+    description:
+      "Production Next.js frontends and MERN backends with TypeScript, clean architecture, and performance habits that help SEO and Core Web Vitals.",
+    features: [],
+    sortOrder: 1,
+  },
+  {
+    slug: "enterprise-government",
+    title: "Enterprise & government systems",
+    description:
+      "Role-based access, reporting, and high-trust workflows. Prior work includes national programme platforms serving real users at scale.",
+    features: [],
+    sortOrder: 2,
+  },
+  {
+    slug: "apis-integrations",
+    title: "APIs, integrations & hardening",
+    description:
+      "REST APIs, third-party integrations, bug fixes, and performance passes on existing codebases when you need a reliable engineer, not a rewrite for its own sake.",
+    features: [],
+    sortOrder: 3,
+  },
+];
 
 export interface BlogPost extends BlogPostSummary {
   contentHtml: string;
@@ -118,12 +164,15 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   if (!db) return withFooter(settings);
 
   try {
-    const rows = await db.select().from(siteSettings);
+    // Skip resumePdf blob so cached settings stay small
+    const rows = await db.select().from(siteSettings).where(ne(siteSettings.key, "resumePdf"));
     for (const row of rows) {
       if (row.key in settings && typeof row.value === "string" && row.value.trim()) {
         settings[row.key as keyof SiteSettings] = row.value;
       }
     }
+    // Only treat our free API path as a published resume (ignore legacy Cloudinary/Blob URLs)
+    settings.resume = settings.resume === "/api/resume" ? "/api/resume" : "";
   } catch (error) {
     console.error("getSiteSettings failed; using defaults", error);
   }
@@ -214,6 +263,35 @@ export async function getExperiences(): Promise<Experience[]> {
 
 export async function getExperienceBySlug(slug: string): Promise<Experience | undefined> {
   return (await getExperiences()).find((e) => e.slug === slug);
+}
+
+export async function getServices(): Promise<ServiceItem[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(contentTags.services);
+
+  if (!db) {
+    return defaultServices.map((item, index) => ({ ...item, id: index + 1 }));
+  }
+
+  try {
+    const rows = await db.select().from(services).orderBy(asc(services.sortOrder), asc(services.id));
+    if (rows.length === 0) {
+      return defaultServices.map((item, index) => ({ ...item, id: index + 1 }));
+    }
+    return rows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      description: row.description,
+      icon: row.icon || undefined,
+      features: (row.features ?? []).filter(Boolean),
+      sortOrder: row.sortOrder ?? 0,
+    }));
+  } catch (error) {
+    console.error("getServices failed", error);
+    return defaultServices.map((item, index) => ({ ...item, id: index + 1 }));
+  }
 }
 
 export async function getPublishedPosts(): Promise<BlogPostSummary[]> {

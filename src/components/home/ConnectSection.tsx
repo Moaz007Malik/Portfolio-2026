@@ -65,11 +65,11 @@ export default function ConnectSection({ settings }: { settings: SiteSettings })
     <footer id="contact" ref={sectionRef} className="relative isolate overflow-hidden bg-background">
       <InkFluid
         className="absolute inset-0"
-        ambientDelay={1.8}
+        ambient={false}
+        strength={0.7}
         seeds={[
-          [0.22, 0.7, 0.9, 0.003, -0.003],
-          [0.8, 0.3, 0.8, -0.004, 0.002],
-          [0.5, 0.12, 0.6, 0, 0.003],
+          [0.22, 0.7, 0.5, 0.002, -0.002],
+          [0.8, 0.3, 0.45, -0.002, 0.001],
         ]}
       />
 
@@ -122,6 +122,17 @@ export default function ConnectSection({ settings }: { settings: SiteSettings })
               </a>
             </div>
           ))}
+          {settings.resume && (
+            <div className="connect-row grid grid-cols-[1fr_auto] items-center gap-4 border-t border-white/30 py-4 md:grid-cols-[180px_1fr_auto]">
+              <span className="label hidden md:block">Resume</span>
+              <a href="/resume" className="hover-line justify-self-start truncate text-lg md:text-2xl">
+                View / download PDF
+              </a>
+              <a href="/api/resume/download" className={pill}>
+                Download ↓
+              </a>
+            </div>
+          )}
         </div>
 
         <div className="label mt-10 grid grid-cols-2 items-end gap-4 border-t border-white/30 pt-5 md:grid-cols-3">

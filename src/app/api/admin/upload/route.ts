@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import sharp from "sharp";
 import { auth } from "@/lib/auth";
 import { v2 as cloudinary } from "cloudinary";
 
@@ -8,6 +9,36 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+const MAX_EDGE = 1600;
+const WEBP_QUALITY = 75;
+
+async function optimizeImage(buffer: Buffer) {
+  const image = sharp(buffer, { failOn: "none" }).rotate();
+  const meta = await image.metadata();
+
+  let pipeline = image.resize({
+    width: MAX_EDGE,
+    height: MAX_EDGE,
+    fit: "inside",
+    withoutEnlargement: true,
+  });
+
+  // Keep alpha when present (logos / cutouts)
+  if (meta.hasAlpha) {
+    pipeline = pipeline.webp({ quality: WEBP_QUALITY, alphaQuality: 90 });
+  } else {
+    pipeline = pipeline.webp({ quality: WEBP_QUALITY });
+  }
+
+  const optimized = await pipeline.toBuffer({ resolveWithObject: true });
+  return {
+    buffer: optimized.data,
+    width: optimized.info.width,
+    height: optimized.info.height,
+    bytes: optimized.data.byteLength,
+  };
+}
+
 export async function POST(request: NextRequest) {
   const session = await auth();
   if (!session) {
@@ -16,41 +47,38 @@ export async function POST(request: NextRequest) {
 
   try {
     const formData = await request.formData();
-    const file = formData.get("file") as File;
-    
+    const file = formData.get("file") as File | null;
+
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    const base64 = buffer.toString("base64");
-    const dataUri = `data:${file.type};base64,${base64}`;
+    const original = Buffer.from(await file.arrayBuffer());
+    const optimized = await optimizeImage(original);
+    const dataUri = `data:image/webp;base64,${optimized.buffer.toString("base64")}`;
 
     const result = await cloudinary.uploader.upload(dataUri, {
       folder: "portfolio",
       format: "webp",
-      quality: "auto:good",
-      fetch_format: "auto",
-      transformation: [
-        { width: 1600, crop: "limit" },
-        { quality: "auto:good" },
-      ],
+      resource_type: "image",
+      // Already compressed locally; keep Cloudinary from inflating
+      quality: "auto:eco",
+      fetch_format: "webp",
+      transformation: [{ width: MAX_EDGE, crop: "limit", quality: "auto:eco" }],
     });
 
     const blurResult = await cloudinary.uploader.upload(dataUri, {
       folder: "portfolio/blur",
       format: "webp",
       transformation: [
-        { width: 10, height: 10, crop: "fill" },
-        { quality: 30 },
+        { width: 16, height: 16, crop: "fill" },
+        { quality: 20, effect: "blur:200" },
       ],
     });
 
     const blurResponse = await fetch(blurResult.secure_url);
-    const blurBuffer = await blurResponse.arrayBuffer();
-    const blurBase64 = Buffer.from(blurBuffer).toString("base64");
-    const blurDataURL = `data:image/webp;base64,${blurBase64}`;
+    const blurBuffer = Buffer.from(await blurResponse.arrayBuffer());
+    const blurDataURL = `data:image/webp;base64,${blurBuffer.toString("base64")}`;
 
     await cloudinary.uploader.destroy(blurResult.public_id);
 
@@ -58,8 +86,10 @@ export async function POST(request: NextRequest) {
       url: result.secure_url,
       publicId: result.public_id,
       blurDataURL,
-      width: result.width,
-      height: result.height,
+      width: result.width ?? optimized.width,
+      height: result.height ?? optimized.height,
+      originalBytes: original.byteLength,
+      optimizedBytes: optimized.bytes,
     });
   } catch (error) {
     console.error("Upload error:", error);
@@ -74,15 +104,12 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const { searchParams } = new URL(request.url);
-    const publicId = searchParams.get("publicId");
-    
+    const publicId = new URL(request.url).searchParams.get("publicId");
     if (!publicId) {
       return NextResponse.json({ error: "Public ID required" }, { status: 400 });
     }
 
     await cloudinary.uploader.destroy(publicId);
-
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete error:", error);

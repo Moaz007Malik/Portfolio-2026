@@ -18,6 +18,8 @@ const coverOf = (p: Project) => p.image ?? p.images[0];
 export default function WorkSection({ projects }: { projects: Project[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const indexWrapRef = useRef<HTMLDivElement>(null);
+  const indexLeftRef = useRef<HTMLDivElement>(null);
   const fillRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const [active, setActive] = useState(0);
@@ -41,8 +43,25 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
         },
       });
       triggerRef.current = trigger;
+
+      // Keep the “Selected work” intro stuck while the project index scrolls
+      const wrap = indexWrapRef.current;
+      const left = indexLeftRef.current;
+      let indexPin: ScrollTrigger | undefined;
+      if (wrap && left) {
+        indexPin = ScrollTrigger.create({
+          trigger: wrap,
+          start: "top top+=7rem",
+          end: () => `+=${Math.max(0, wrap.offsetHeight - left.offsetHeight)}`,
+          pin: left,
+          pinSpacing: false,
+          anticipatePin: 1,
+        });
+      }
+
       return () => {
         triggerRef.current = null;
+        indexPin?.kill();
       };
     });
 
@@ -215,8 +234,8 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
 
       {/* Desktop chapter: index of selected work */}
       <div className="hidden border-t border-border px-8 py-28 md:block">
-        <div className="grid grid-cols-12 gap-10">
-          <div className="col-span-5">
+        <div ref={indexWrapRef} className="grid grid-cols-12 items-start gap-10">
+          <div ref={indexLeftRef} className="col-span-5 self-start pb-10">
             <h2 className="display text-[clamp(2.8rem,5vw,5.5rem)] leading-[0.9]">Selected work</h2>
             <p className="mt-8 max-w-md text-base leading-relaxed text-foreground/75 md:text-lg">
               Enterprise platforms, government systems, e-commerce storefronts, and the side projects I ship for fun —
