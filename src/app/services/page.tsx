@@ -4,6 +4,7 @@ import PageShell from "@/components/home/PageShell";
 import PageHero from "@/components/home/PageHero";
 import { SITE_URL } from "@/lib/site";
 import { getServices, getSiteSettings } from "@/lib/content";
+import { faqPageJsonLd, type FaqItem } from "@/lib/faq";
 
 export const metadata: Metadata = {
   title: "Services | Hire a Full Stack / Next.js / MERN Developer in Lahore, Pakistan",
@@ -57,7 +58,50 @@ const steps = [
   },
 ];
 
-function ServicesJsonLd({ email }: { email: string }) {
+function servicesFaqs(email: string): FaqItem[] {
+  return [
+    {
+      question: "Do you work with clients outside Lahore?",
+      answer:
+        "Yes. I am based in Lahore, Pakistan, and work remotely with teams worldwide.",
+    },
+    {
+      question: "What stacks do you specialize in?",
+      answer:
+        "Next.js, React, TypeScript, Node.js, and the broader MERN stack, plus SQL databases when the product needs them.",
+    },
+    {
+      question: "How do I hire you?",
+      answer: `Email ${email} with a short brief. I reply with fit, timeline, and next steps.`,
+    },
+    {
+      question: "How much does a project cost?",
+      answer: `Pricing depends on the scope: what needs to be built, what already exists, and how you want to work together after launch. I do not use a single public rate, because a landing page, a full product, and a hardening pass on an existing codebase are different jobs. Email ${email} with a short brief and I will come back with whether it is a fit, a timeline, and a quote.`,
+    },
+    {
+      question: "How long does a typical project take?",
+      answer:
+        "Timelines also depend on scope and on how quickly we can agree on the first version. After we align on goals, constraints and what can wait, I give a clear outline of what ships and when. I build in small vertical slices and share working demos as we go, so you see progress in the product rather than waiting until the end.",
+    },
+    {
+      question: "How do you work with international clients and time zones?",
+      answer:
+        "I am based in Lahore, Pakistan (UTC+5) and work remotely with teams worldwide. That time zone overlaps well with the Gulf and Europe, and a few overlapping hours with North America are usually easy to arrange if we agree on them at the start. We can keep a shared board and regular demo calls so progress stays visible across time zones.",
+    },
+    {
+      question: "Do you offer maintenance and support after launch?",
+      answer:
+        "Yes. After we deploy, I document the handoff so you can keep the codebase, and we can tighten what production teaches us. Optional retainers are available if you want ongoing iteration, fixes and improvements after launch. Even without a retainer, the handoff should include documentation, environment setup and access to the accounts you own.",
+    },
+    {
+      question: "How does payment and the process work?",
+      answer: `Engagements usually run in three stages: we scope the work, I build and demo in slices, then we ship and optionally support the product. We agree the outline and commercial terms before serious build work starts, and payment is tied to that agreed plan rather than an open-ended arrangement. To start, email ${email} with a short brief.`,
+    },
+  ];
+}
+
+function ServicesJsonLd({ email, faqs }: { email: string; faqs: FaqItem[] }) {
+  const faqLd = faqPageJsonLd(faqs);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -82,32 +126,7 @@ function ServicesJsonLd({ email }: { email: string }) {
       },
       {
         "@type": "FAQPage",
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "Do you work with clients outside Lahore?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Yes. I am based in Lahore, Pakistan, and work remotely with teams worldwide.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "What stacks do you specialize in?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Next.js, React, TypeScript, Node.js, and the broader MERN stack, plus SQL databases when the product needs them.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "How do I hire you?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: `Email ${email} with a short brief. I reply with fit, timeline, and next steps.`,
-            },
-          },
-        ],
+        mainEntity: faqLd.mainEntity,
       },
     ],
   };
@@ -122,10 +141,11 @@ function ServicesJsonLd({ email }: { email: string }) {
 
 export default async function ServicesPage() {
   const [settings, offerings] = await Promise.all([getSiteSettings(), getServices()]);
+  const faqs = servicesFaqs(settings.email);
 
   return (
     <PageShell>
-      <ServicesJsonLd email={settings.email} />
+      <ServicesJsonLd email={settings.email} faqs={faqs} />
       <PageHero
         title="Services"
         size="lg"
@@ -210,6 +230,21 @@ export default async function ServicesPage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="mt-24 border-t border-border pt-10 md:mt-32 md:pt-14" aria-labelledby="services-faq">
+          <p className="label text-muted">FAQ</p>
+          <h2 id="services-faq" className="mt-4 max-w-3xl text-3xl leading-tight md:text-5xl">
+            Frequently asked questions
+          </h2>
+          <dl className="mt-14 space-y-0">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="border-t border-border py-8 last:border-b">
+                <dt className="text-xl md:text-2xl">{faq.question}</dt>
+                <dd className="mt-4 max-w-3xl text-lg leading-relaxed text-foreground/75">{faq.answer}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section className="mt-24 border-t border-border py-16 md:mt-32 md:py-24">

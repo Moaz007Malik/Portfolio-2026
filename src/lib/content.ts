@@ -3,6 +3,7 @@ import { asc, desc, eq, ne } from "drizzle-orm";
 import { remark } from "remark";
 import html from "remark-html";
 import { db, projects, experiences, blogPosts, siteSettings, services } from "@/lib/db";
+import { extractFaqsFromMarkdown, type FaqItem } from "@/lib/faq";
 
 export const contentTags = {
   projects: "projects",
@@ -143,6 +144,7 @@ const defaultServices: Omit<ServiceItem, "id">[] = [
 
 export interface BlogPost extends BlogPostSummary {
   contentHtml: string;
+  faqs: FaqItem[];
 }
 
 export const projectCategories = [
@@ -328,8 +330,9 @@ export async function getPublishedPost(slug: string): Promise<BlogPost | undefin
     }
 
     const markdown = stripLeadingTitle(row.content, row.title);
+    const faqs = extractFaqsFromMarkdown(markdown);
     const contentHtml = (await remark().use(html).process(markdown)).toString();
-    return { ...toPostSummary(row), contentHtml };
+    return { ...toPostSummary(row), contentHtml, faqs };
   } catch (error) {
     console.error("getPublishedPost failed", error);
     return undefined;

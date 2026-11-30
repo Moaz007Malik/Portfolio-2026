@@ -6,7 +6,7 @@ import Image from "next/image";
 import { getPublishedPost, getPublishedPosts, type BlogPost } from "@/lib/content";
 import PageShell from "@/components/home/PageShell";
 import PageHero from "@/components/home/PageHero";
-
+import { faqPageJsonLd } from "@/lib/faq";
 import { SITE_URL as siteUrl } from "@/lib/site";
 
 interface Props {
@@ -109,6 +109,16 @@ function BreadcrumbJsonLd({ post }: { post: BlogPost }) {
   );
 }
 
+function FaqJsonLd({ post }: { post: BlogPost }) {
+  if (!post.faqs.length) return null;
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageJsonLd(post.faqs)) }}
+    />
+  );
+}
+
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("en-US", {
     year: "numeric",
@@ -144,6 +154,7 @@ async function BlogPostDetails({ params }: Props) {
     <>
       <ArticleJsonLd post={post} />
       <BreadcrumbJsonLd post={post} />
+      <FaqJsonLd post={post} />
 
       <article>
         <PageHero
