@@ -1,8 +1,26 @@
 import type { MetadataRoute } from "next";
-import { getExperiences, getProjects, getPublishedPosts, getSiteSettings } from "@/lib/content";
+import { cacheLife, cacheTag } from "next/cache";
+import {
+  contentTags,
+  getExperiences,
+  getProjects,
+  getPublishedPosts,
+  getSiteSettings,
+} from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  // Cache Components replacement for `export const revalidate = 3600`
+  cacheLife({ revalidate: 3600 });
+  cacheTag(
+    contentTags.blog,
+    contentTags.projects,
+    contentTags.experiences,
+    contentTags.services,
+    contentTags.settings
+  );
+
   const [projects, experiences, posts, settings] = await Promise.all([
     getProjects(),
     getExperiences(),
