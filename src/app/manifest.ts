@@ -8,11 +8,11 @@ export default function manifest(): MetadataRoute.Manifest {
       "Full Stack Software Engineer specializing in MERN Stack, Next.js, and TypeScript. Based in Lahore, Pakistan.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0a",
-    theme_color: "#0a0a0a",
+    background_color: "#e9e9e6",
+    theme_color: "#e9e9e6",
     icons: [
       {
-        src: "/apple-icon",
+        src: "/apple-icon.png",
         sizes: "180x180",
         type: "image/png",
       },

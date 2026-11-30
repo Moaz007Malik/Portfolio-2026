@@ -1,7 +1,15 @@
 "use client";
 
-import CustomCursor from "@/components/CustomCursor";
+import { usePathname } from "next/navigation";
+import InkCursor from "@/components/ink/InkCursor";
+import { ThemeToggle } from "@/components/ink/Toggles";
 
 export default function SiteChrome() {
-  return <CustomCursor />;
+  const pathname = usePathname();
+  return (
+    <>
+      <InkCursor />
+      {!pathname?.startsWith("/admin") && <ThemeToggle />}
+    </>
+  );
 }

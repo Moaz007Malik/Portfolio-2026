@@ -1,5 +1,8 @@
-import { db } from "../src/lib/db";
+import "./load-env";
+import { requireDb } from "../src/lib/db";
 import { projects, experiences, blogPosts, siteSettings } from "../src/lib/db/schema";
+
+const db = requireDb();
 
 const seedProjects = [
   {
@@ -175,7 +178,7 @@ const seedProjects = [
     category: "government",
     image: "/projects/pmyb-als/cover.webp",
     blurDataURL: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoKAAUAA4BaJYgCsAD0QV+DYAD6mrG63MiSFbaXwB/wUwaq66lkX0NUxzFWQedmAsgAAA==",
-    link: "https://pmybals.pmyp.gov.pk/",
+    link: "https://pmloans.pmyp.gov.pk/",
     role: "Contributor",
     year: "2025",
     featured: false,
@@ -658,9 +661,16 @@ My free-tier apps now stay warm with consistent sub-second response times.`,
 ];
 
 const seedSettings = [
-  { key: "heroTitle", value: "Hi, I'm Moaz" },
-  { key: "heroSubtitle", value: "Full Stack Engineer" },
-  { key: "heroDescription", value: "I build enterprise-grade web applications with modern technologies. Currently crafting digital experiences at Corvit Networks & Stackerra." },
+  { key: "heroTitle", value: "Moaz Munawar" },
+  { key: "heroSubtitle", value: "Full Stack Software Engineer" },
+  { key: "heroDescription", value: "MERN • Next.js • TypeScript • Node.js" },
+  {
+    key: "introText",
+    value:
+      "I build products after doing the research, and I use modern tools to ship faster without letting the quality slip. Right now I'm crafting full-stack experiences with the MERN stack, Next.js, and TypeScript — from government platforms and enterprise dashboards to the side projects I ship for fun. I care about clean architecture, fast interfaces, and systems that still feel good to use months later.",
+  },
+  { key: "portrait", value: "/portrait.webp" },
+  { key: "aboutText", value: "I'm a Full Stack Software Engineer passionate about building scalable, high-performance web applications. With expertise in the MERN stack, Next.js, and TypeScript, I transform complex requirements into elegant digital solutions. Currently at Stackerra, I've built enterprise systems serving thousands of users, including the Digital Youth Hub for the Prime Minister Youth Programme (built at Corvit Networks)." },
   { key: "email", value: "moazmalik.dev@gmail.com" },
   { key: "linkedIn", value: "https://www.linkedin.com/in/moaz-malik-dev/" },
   { key: "github", value: "https://github.com/Moaz007Malik" },

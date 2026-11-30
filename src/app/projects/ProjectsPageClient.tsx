@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import gsap from "gsap";
 import Link from "next/link";
 import Image from "next/image";
-import type { Project } from "@/data/projects";
-import { TechIcon } from "@/components/TechIcon";
+import type { Project } from "@/lib/content";
+import PageHero from "@/components/home/PageHero";
 
 interface Category {
   value: string;
@@ -20,71 +19,37 @@ interface Props {
 
 export default function ProjectsPageClient({ projects, categories }: Props) {
   const [activeFilter, setActiveFilter] = useState("all");
-  const headerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (headerRef.current) {
-      gsap.fromTo(
-        headerRef.current.children,
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1,
-          stagger: 0.1,
-          ease: "power3.out",
-        }
-      );
-    }
-  }, []);
-
+  const usedCategories = categories.filter(
+    (cat) => cat.value === "all" || projects.some((p) => p.category === cat.value)
+  );
   const filteredProjects =
-    activeFilter === "all"
-      ? projects
-      : projects.filter((p) => p.category === activeFilter);
+    activeFilter === "all" ? projects : projects.filter((p) => p.category === activeFilter);
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
-      <div className="max-w-7xl mx-auto px-6 py-24 md:py-32">
-        <div ref={headerRef} className="mb-16">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white mb-8 transition-colors"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            Back to Home
-          </Link>
+    <>
+      <PageHero
+        title="All projects"
+        back={{ href: "/", label: "Home" }}
+        eyebrow={`${String(projects.length).padStart(2, "0")} projects`}
+      >
+        <p className="max-w-xl text-lg leading-relaxed text-foreground/75 md:text-xl">
+          Enterprise systems, government platforms, storefronts and the odd experiment, built end to end.
+        </p>
+      </PageHero>
 
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-            All Projects
-          </h1>
-          <p className="text-xl text-zinc-400 max-w-2xl">
-            A collection of my work spanning enterprise applications,
-            e-commerce platforms, and custom software solutions.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3 mb-12">
-          {categories.map((cat) => (
+      <div className="px-5 md:px-8">
+        <div className="mt-16 flex flex-wrap gap-2 border-t border-border pt-6 md:mt-24">
+          {usedCategories.map((cat) => (
             <button
               key={cat.value}
+              type="button"
               onClick={() => setActiveFilter(cat.value)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+              aria-pressed={activeFilter === cat.value}
+              className={`label h-9 rounded-full border px-4 transition-colors duration-500 ${
                 activeFilter === cat.value
-                  ? "bg-lime-400 text-zinc-900"
-                  : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border hover:border-foreground"
               }`}
             >
               {cat.label}
@@ -95,77 +60,54 @@ export default function ProjectsPageClient({ projects, categories }: Props) {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeFilter}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2 xl:grid-cols-3"
           >
             {filteredProjects.map((project, index) => (
               <motion.div
                 key={project.slug}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ delay: index * 0.06, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               >
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className="group block"
-                >
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-zinc-800">
+                <Link href={`/projects/${project.slug}`} className="group block">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-foreground/[0.05]">
                     {project.image ? (
                       <Image
                         src={project.image}
                         alt={project.title}
                         fill
-                        className="object-cover object-top grayscale saturate-50 brightness-75 transition-[filter,transform] duration-500 ease-out group-hover:grayscale-0 group-hover:saturate-100 group-hover:brightness-100 group-hover:scale-105"
+                        className="object-cover object-top grayscale transition-[filter,transform] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] group-hover:grayscale-0"
                         placeholder={project.blurDataURL ? "blur" : "empty"}
                         blurDataURL={project.blurDataURL}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                       />
                     ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-lime-400/20 to-emerald-500/20 flex items-center justify-center">
-                        <span className="text-6xl font-bold text-lime-400/30">
-                          {project.id.toString().padStart(2, "0")}
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="display text-[6rem] text-foreground/15">
+                          {String(index + 1).padStart(2, "0")}
                         </span>
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-[#0a0a0a]/35 group-hover:bg-[#0a0a0a]/10 transition-colors duration-500" />
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-sm text-zinc-500">
-                      <span className="capitalize">{project.category}</span>
-                      {project.year && (
-                        <>
-                          <span>•</span>
-                          <span>{project.year}</span>
-                        </>
-                      )}
-                    </div>
-                    <h3 className="text-xl font-semibold group-hover:text-lime-400 transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-zinc-400 text-sm line-clamp-2">
-                      {project.subtitle || project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      {project.technologies.slice(0, 3).map((tech) => (
-                        <span
-                          key={tech}
-                          className="inline-flex items-center gap-1.5 px-2 py-1 text-xs bg-zinc-800 text-zinc-400 rounded"
-                        >
-                          <TechIcon name={tech} className="w-3 h-3 shrink-0" />
-                          {tech}
-                        </span>
-                      ))}
-                      {project.technologies.length > 3 && (
-                        <span className="px-2 py-1 text-xs bg-zinc-800 text-zinc-500 rounded">
-                          +{project.technologies.length - 3}
-                        </span>
-                      )}
-                    </div>
+                  <div className="mt-5 flex items-baseline justify-between gap-4">
+                    <h2 className="display text-[clamp(1.8rem,2.6vw,2.6rem)] leading-[0.95]">{project.title}</h2>
+                    <span className="label shrink-0 tabular-nums text-muted">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                   </div>
+                  <p className="label mt-3 text-muted">
+                    {[project.category, project.year].filter(Boolean).join(" · ")}
+                  </p>
+                  <p className="mt-3 line-clamp-2 text-base leading-relaxed text-foreground/75">
+                    {project.subtitle || project.description}
+                  </p>
+                  <p className="label mt-4 text-muted">{project.technologies.slice(0, 4).join(" / ")}</p>
+                  <span className="label hover-line mt-5 inline-block">View case study →</span>
                 </Link>
               </motion.div>
             ))}
@@ -173,11 +115,9 @@ export default function ProjectsPageClient({ projects, categories }: Props) {
         </AnimatePresence>
 
         {filteredProjects.length === 0 && (
-          <div className="text-center py-24 text-zinc-400">
-            <p>No projects in this category yet.</p>
-          </div>
+          <p className="py-24 text-center text-muted">No projects in this category yet.</p>
         )}
       </div>
-    </main>
+    </>
   );
 }

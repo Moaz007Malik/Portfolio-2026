@@ -1,0 +1,2 @@
+/** Runs before hydration so the first paint already has the stored theme and motion preference. */
+export const prefsBootScript = `(function(){try{var d=document.documentElement;if(localStorage.getItem('theme')==='dark')d.classList.add('dark');var m=localStorage.getItem('motion');d.dataset.motion=(m==='off'||(m===null&&matchMedia('(prefers-reduced-motion: reduce)').matches))?'off':'on';}catch(e){}})();`;

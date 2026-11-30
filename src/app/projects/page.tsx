@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import ProjectsPageClient from "./ProjectsPageClient";
-import { projects, projectCategories } from "@/data/projects";
+import PageShell from "@/components/home/PageShell";
+import { getProjects, projectCategories, type Project } from "@/lib/content";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
+import { SITE_URL as siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   },
 };
 
-function ProjectsJsonLd() {
+function ProjectsJsonLd({ projects }: { projects: Project[] }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -76,12 +77,16 @@ function BreadcrumbJsonLd() {
   );
 }
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
+
   return (
     <>
-      <ProjectsJsonLd />
+      <ProjectsJsonLd projects={projects} />
       <BreadcrumbJsonLd />
-      <ProjectsPageClient projects={projects} categories={projectCategories} />
+      <PageShell>
+        <ProjectsPageClient projects={projects} categories={projectCategories} />
+      </PageShell>
     </>
   );
 }

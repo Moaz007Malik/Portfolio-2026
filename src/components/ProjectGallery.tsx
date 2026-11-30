@@ -15,24 +15,25 @@ export default function ProjectGallery({ title, images, blurDataURL }: Props) {
 
   if (!current) {
     return (
-      <div className="relative aspect-video rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center">
-        <span className="text-6xl font-bold text-lime-400/20">—</span>
+      <div className="relative flex aspect-video items-center justify-center bg-foreground/[0.05]">
+        <span className="display text-[8rem] text-foreground/15">—</span>
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="relative aspect-video rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800">
+      <div className="relative aspect-video overflow-hidden bg-foreground/[0.05]">
         <Image
+          key={current}
           src={current}
           alt={`${title} screenshot ${active + 1}`}
           fill
-          className="object-cover object-top"
+          className="animate-[gallery-in_0.9s_cubic-bezier(0.16,1,0.3,1)] object-cover object-top"
           placeholder={active === 0 && blurDataURL ? "blur" : "empty"}
           blurDataURL={active === 0 ? blurDataURL : undefined}
           priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          sizes="100vw"
         />
       </div>
 
@@ -45,19 +46,11 @@ export default function ProjectGallery({ title, images, blurDataURL }: Props) {
               onClick={() => setActive(index)}
               aria-label={`Show image ${index + 1} of ${title}`}
               aria-current={index === active}
-              className={`relative shrink-0 w-24 h-16 rounded-lg overflow-hidden border transition-colors ${
-                index === active
-                  ? "border-lime-400"
-                  : "border-zinc-800 hover:border-zinc-500"
+              className={`relative h-16 w-24 shrink-0 overflow-hidden transition-[opacity,filter] duration-500 ${
+                index === active ? "opacity-100" : "opacity-50 grayscale hover:opacity-100"
               }`}
             >
-              <Image
-                src={src}
-                alt=""
-                fill
-                className="object-cover object-top"
-                sizes="96px"
-              />
+              <Image src={src} alt="" fill className="object-cover object-top" sizes="96px" />
             </button>
           ))}
         </div>

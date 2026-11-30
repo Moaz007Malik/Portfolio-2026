@@ -1,9 +1,10 @@
 import { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
-import { getAllPosts } from "@/data/blog";
+import { getPublishedPosts, type BlogPostSummary } from "@/lib/content";
+import PageShell from "@/components/home/PageShell";
+import PageHero from "@/components/home/PageHero";
+import { InkRow, mutedOnRow } from "@/components/home/editorial";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
+import { SITE_URL as siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
-function BlogJsonLd({ posts }: { posts: ReturnType<typeof getAllPosts> }) {
+function BlogJsonLd({ posts }: { posts: BlogPostSummary[] }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
@@ -71,94 +72,60 @@ function BreadcrumbJsonLd() {
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("en-US", {
     year: "numeric",
-    month: "long",
-    day: "numeric",
+    month: "short",
+    day: "2-digit",
+    timeZone: "UTC",
   });
 }
 
-export default function BlogPage() {
-  const posts = getAllPosts();
+export default async function BlogPage() {
+  const posts = await getPublishedPosts();
 
   return (
     <>
       <BlogJsonLd posts={posts} />
       <BreadcrumbJsonLd />
 
-      <main className="min-h-screen bg-zinc-950 text-white">
-        <div className="max-w-4xl mx-auto px-6 py-24 md:py-32">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white mb-8 transition-colors"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to Home
-          </Link>
-
-          <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-6">Blog</h1>
-          <p className="text-xl text-zinc-400 mb-16">
-            Thoughts on web development, software engineering, and building great products.
+      <PageShell>
+        <PageHero
+          title="Writing"
+          back={{ href: "/", label: "Home" }}
+          eyebrow={`${String(posts.length).padStart(2, "0")} posts`}
+        >
+          <p className="max-w-xl text-lg leading-relaxed text-foreground/75 md:text-xl">
+            Notes on web development, software engineering and building products that hold up in production.
           </p>
+        </PageHero>
 
+        <div className="mt-16 px-5 md:mt-24 md:px-8">
           {posts.length === 0 ? (
-            <div className="text-center py-24 text-zinc-400">
-              <p>No posts yet. Check back soon!</p>
-            </div>
+            <p className="border-t border-border py-24 text-center text-muted">No posts yet. Check back soon.</p>
           ) : (
-            <div className="space-y-12">
-              {posts.map((post) => (
-                <article key={post.slug} className="group">
-                  <Link href={`/blog/${post.slug}`} className="block">
-                    <div className="flex flex-col md:flex-row gap-6">
-                      {post.coverImage && (
-                        <div className="md:w-48 md:shrink-0">
-                          <div className="relative aspect-video md:aspect-square rounded-lg overflow-hidden">
-                            <Image
-                              src={post.coverImage}
-                              alt={post.title}
-                              fill
-                              className="object-cover transition-transform duration-300 group-hover:scale-105"
-                              sizes="(max-width: 768px) 100vw, 192px"
-                            />
-                          </div>
-                        </div>
-                      )}
-                      <div className="flex-1">
-                        <div className="flex items-center gap-4 text-sm text-zinc-500 mb-2">
-                          <time dateTime={post.date}>{formatDate(post.date)}</time>
-                          {post.readingTime && (
-                            <>
-                              <span>•</span>
-                              <span>{post.readingTime} min read</span>
-                            </>
-                          )}
-                        </div>
-                        <h2 className="text-2xl font-semibold mb-3 group-hover:text-lime-400 transition-colors">
-                          {post.title}
-                        </h2>
-                        <p className="text-zinc-400 mb-4 line-clamp-2">
-                          {post.excerpt}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {post.tags?.slice(0, 4).map((tag) => (
-                            <span
-                              key={tag}
-                              className="px-2 py-1 text-xs bg-zinc-800 text-zinc-400 rounded"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                </article>
-              ))}
-            </div>
+            posts.map((post) => (
+              <InkRow key={post.slug} href={`/blog/${post.slug}`} className="grid-cols-[1fr_auto] md:grid-cols-12">
+                <span className={`label order-2 col-span-2 md:order-none md:col-span-3 ${mutedOnRow}`}>
+                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                  <span className="mt-2 block">{post.tags.slice(0, 3).join(" · ")}</span>
+                </span>
+                <span className="col-span-1 md:col-span-7">
+                  <span className="block text-[clamp(1.5rem,2.8vw,2.6rem)] uppercase leading-[1.02] tracking-[-0.02em]">
+                    {post.title}
+                  </span>
+                  {post.excerpt && (
+                    <span className={`mt-3 line-clamp-2 block max-w-2xl text-sm md:text-base ${mutedOnRow}`}>
+                      {post.excerpt}
+                    </span>
+                  )}
+                </span>
+                <span className={`label hidden md:col-span-1 md:block ${mutedOnRow}`}>{post.readingTime} min</span>
+                <span className="text-right text-2xl transition-transform duration-500 group-hover:rotate-45 md:col-span-1">
+                  ↗
+                </span>
+              </InkRow>
+            ))
           )}
         </div>
-      </main>
+      </PageShell>
     </>
   );
 }

@@ -1,65 +1,52 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { experiences, getExperienceBySlug, getAllExperienceSlugs } from "@/data/experience";
+import { getExperiences, getExperienceBySlug, type Experience } from "@/lib/content";
+import PageShell from "@/components/home/PageShell";
+import PageHero from "@/components/home/PageHero";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
+import { SITE_URL as siteUrl } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return getAllExperienceSlugs().map((slug) => ({ slug }));
+  try {
+    return (await getExperiences()).map((exp) => ({ slug: exp.slug }));
+  } catch {
+    return [];
+  }
+}
+
+function headline(exp: Experience) {
+  return exp.title === exp.company ? exp.company : `${exp.title} at ${exp.company}`;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const exp = getExperienceBySlug(slug);
+  const exp = await getExperienceBySlug(slug);
 
   if (!exp) {
     return { title: "Experience Not Found" };
   }
 
   return {
-    title: `${exp.title} at ${exp.company}`,
-    description: exp.description.join(" "),
+    title: headline(exp),
+    description: exp.highlights.join(" "),
     alternates: {
       canonical: `${siteUrl}/experience/${slug}`,
     },
     openGraph: {
-      title: `${exp.title} at ${exp.company} | Moaz Munawar`,
-      description: exp.description.join(" "),
+      title: `${headline(exp)} | Moaz Munawar`,
+      description: exp.highlights.join(" "),
       url: `${siteUrl}/experience/${slug}`,
     },
   };
 }
 
-function ExperienceJsonLd({ exp }: { exp: NonNullable<ReturnType<typeof getExperienceBySlug>> }) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WorkExperience",
-    name: exp.title,
-    description: exp.description.join(" "),
-    startDate: exp.startDate,
-    ...(exp.endDate && { endDate: exp.endDate }),
-    location: exp.location,
-    organization: {
-      "@type": "Organization",
-      name: exp.company,
-      ...(exp.link && { url: exp.link }),
-    },
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
-  );
-}
-
-function BreadcrumbJsonLd({ exp }: { exp: NonNullable<ReturnType<typeof getExperienceBySlug>> }) {
+function BreadcrumbJsonLd({ exp }: { exp: Experience }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -78,9 +65,20 @@ function BreadcrumbJsonLd({ exp }: { exp: NonNullable<ReturnType<typeof getExper
   );
 }
 
-export default async function ExperiencePage({ params }: Props) {
+export default function ExperiencePage({ params }: Props) {
+  return (
+    <PageShell>
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <ExperienceDetails params={params} />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+async function ExperienceDetails({ params }: Props) {
   const { slug } = await params;
-  const exp = getExperienceBySlug(slug);
+  const experiences = await getExperiences();
+  const exp = experiences.find((e) => e.slug === slug);
 
   if (!exp) {
     notFound();
@@ -90,117 +88,106 @@ export default async function ExperiencePage({ params }: Props) {
   const prevExp = currentIndex > 0 ? experiences[currentIndex - 1] : null;
   const nextExp = currentIndex < experiences.length - 1 ? experiences[currentIndex + 1] : null;
 
+  const facts = [
+    { label: "Company", value: exp.company },
+    { label: "Period", value: exp.period },
+    { label: "Location", value: exp.location },
+    { label: "Status", value: exp.isCurrent ? "Current role" : "Completed" },
+  ].filter((f) => f.value);
+
   return (
     <>
-      <ExperienceJsonLd exp={exp} />
       <BreadcrumbJsonLd exp={exp} />
 
-      <main className="min-h-screen bg-zinc-950 text-white">
-        <div className="max-w-4xl mx-auto px-6 py-24 md:py-32">
-          <Link
-            href="/#experience"
-            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white mb-8 transition-colors"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to Experience
-          </Link>
+      <PageHero
+        title={exp.title}
+        size="lg"
+        back={{ href: "/#experience", label: "Experience" }}
+        eyebrow={`Role ${String(currentIndex + 1).padStart(2, "0")} / ${String(experiences.length).padStart(2, "0")}`}
+      >
+        {exp.title !== exp.company && <p className="text-xl text-foreground/75 md:text-2xl">{exp.company}</p>}
+      </PageHero>
 
-          <div className="mb-8">
-            <div className="flex items-center gap-4 mb-4">
-              {exp.isCurrent && (
-                <span className="px-3 py-1 bg-lime-400/10 text-lime-400 text-sm rounded-full">
-                  Current
-                </span>
-              )}
-              <span className="text-zinc-500">{exp.period}</span>
+      <div className="px-5 md:px-8">
+        <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-border pt-8 md:mt-24 md:grid-cols-4">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="label text-muted">{fact.label}</dt>
+              <dd className="mt-3 text-lg">{fact.value}</dd>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-2">
-              {exp.title}
-            </h1>
-            <p className="text-2xl text-lime-400">{exp.company}</p>
-            {exp.location && (
-              <p className="text-zinc-400 mt-2">{exp.location}</p>
-            )}
-          </div>
+          ))}
+        </dl>
 
-          {exp.companyDescription && (
-            <div className="mb-8 p-6 bg-zinc-900 rounded-xl border border-zinc-800">
-              <h2 className="text-lg font-semibold mb-2">About {exp.company}</h2>
-              <p className="text-zinc-400">{exp.companyDescription}</p>
-              {exp.link && (
+        {exp.companyDescription && exp.companyDescription !== exp.highlights[0] && (
+          <section className="mt-20 grid gap-4 border-t border-border py-10 md:grid-cols-12 md:py-14">
+            <h2 className="label text-muted md:col-span-3">About {exp.company}</h2>
+            <div className="md:col-span-9">
+              <p className="text-2xl leading-snug md:text-3xl">{exp.companyDescription}</p>
+              {exp.companyUrl && (
                 <a
-                  href={exp.link}
+                  href={exp.companyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 mt-4 text-lime-400 hover:text-lime-300 transition-colors"
+                  className="label hover-line mt-6 inline-block"
                 >
-                  Visit Website
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
+                  Visit website ↗
                 </a>
               )}
             </div>
-          )}
+          </section>
+        )}
 
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-6">What I Did</h2>
-            <ul className="space-y-4">
-              {exp.description.map((item, i) => (
-                <li key={i} className="flex items-start gap-4 text-zinc-300">
-                  <span className="text-lime-400 mt-1 shrink-0">✓</span>
-                  <span>{item}</span>
+        {exp.highlights.length > 0 && (
+          <section className="grid gap-4 border-t border-border py-10 md:grid-cols-12 md:py-14">
+            <h2 className="label text-muted md:col-span-3">What I did</h2>
+            <ul className="md:col-span-9">
+              {exp.highlights.map((item, i) => (
+                <li
+                  key={i}
+                  className="flex gap-6 border-b border-border py-5 text-lg leading-relaxed text-foreground/80 first:pt-0 last:border-0 md:text-xl"
+                >
+                  <span className="label mt-2 tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
+                  {item}
                 </li>
               ))}
             </ul>
           </section>
+        )}
 
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-6">Technologies Used</h2>
-            <div className="flex flex-wrap gap-3">
+        {exp.technologies.length > 0 && (
+          <section className="grid gap-4 border-t border-border py-10 md:grid-cols-12 md:py-14">
+            <h2 className="label text-muted md:col-span-3">Stack</h2>
+            <div className="flex flex-wrap gap-2 md:col-span-9">
               {exp.technologies.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-full text-sm"
-                >
+                <span key={tech} className="label inline-flex h-9 items-center rounded-full border border-border px-4">
                   {tech}
                 </span>
               ))}
             </div>
           </section>
+        )}
 
-          <nav className="mt-16 pt-8 border-t border-zinc-800">
-            <div className="flex justify-between">
-              {prevExp ? (
-                <Link
-                  href={`/experience/${prevExp.slug}`}
-                  className="group flex flex-col items-start"
-                >
-                  <span className="text-sm text-zinc-500 mb-1">← Previous</span>
-                  <span className="font-medium group-hover:text-lime-400 transition-colors">
-                    {prevExp.company}
-                  </span>
-                </Link>
-              ) : (
-                <div />
-              )}
-              {nextExp && (
-                <Link
-                  href={`/experience/${nextExp.slug}`}
-                  className="group flex flex-col items-end"
-                >
-                  <span className="text-sm text-zinc-500 mb-1">Next →</span>
-                  <span className="font-medium group-hover:text-lime-400 transition-colors">
-                    {nextExp.company}
-                  </span>
-                </Link>
-              )}
-            </div>
-          </nav>
-        </div>
-      </main>
+        <nav className="mt-10 grid border-t border-border md:grid-cols-2" aria-label="More experience">
+          {prevExp ? (
+            <Link href={`/experience/${prevExp.slug}`} className="group block py-10 md:border-r md:border-border md:pr-8">
+              <span className="label text-muted">← Previous</span>
+              <span className="display mt-4 block text-[clamp(2rem,4vw,4rem)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-2">
+                {prevExp.company}
+              </span>
+            </Link>
+          ) : (
+            <div />
+          )}
+          {nextExp && (
+            <Link href={`/experience/${nextExp.slug}`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
+              <span className="label text-muted">Next →</span>
+              <span className="display mt-4 block text-[clamp(2rem,4vw,4rem)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
+                {nextExp.company}
+              </span>
+            </Link>
+          )}
+        </nav>
+      </div>
     </>
   );
 }

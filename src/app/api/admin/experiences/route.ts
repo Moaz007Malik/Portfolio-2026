@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { db, experiences } from "@/lib/db";
+import { requireDb, experiences } from "@/lib/db";
 import { eq, desc } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
+import { contentTags } from "@/lib/content";
 
 export async function GET() {
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
-    const all = await db
+    const all = await requireDb()
       .select()
       .from(experiences)
       .orderBy(desc(experiences.current), experiences.sortOrder);
@@ -27,7 +33,7 @@ export async function POST(request: NextRequest) {
   try {
     const data = await request.json();
     
-    const [newItem] = await db.insert(experiences).values({
+    const [newItem] = await requireDb().insert(experiences).values({
       slug: data.slug,
       company: data.company,
       role: data.role || null,
@@ -42,8 +48,7 @@ export async function POST(request: NextRequest) {
       sortOrder: data.sortOrder || 0,
     }).returning();
 
-    revalidatePath("/");
-    revalidatePath(`/experience/${newItem.slug}`);
+    revalidateTag(contentTags.experiences, { expire: 0 });
 
     return NextResponse.json(newItem);
   } catch (error) {
@@ -61,9 +66,10 @@ export async function PUT(request: NextRequest) {
   try {
     const data = await request.json();
     
-    const [updated] = await db
+    const [updated] = await requireDb()
       .update(experiences)
       .set({
+        slug: data.slug,
         company: data.company,
         role: data.role,
         location: data.location,
@@ -80,8 +86,7 @@ export async function PUT(request: NextRequest) {
       .where(eq(experiences.id, data.id))
       .returning();
 
-    revalidatePath("/");
-    revalidatePath(`/experience/${updated.slug}`);
+    revalidateTag(contentTags.experiences, { expire: 0 });
 
     return NextResponse.json(updated);
   } catch (error) {
@@ -104,9 +109,9 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "ID required" }, { status: 400 });
     }
 
-    await db.delete(experiences).where(eq(experiences.id, parseInt(id)));
+    await requireDb().delete(experiences).where(eq(experiences.id, parseInt(id)));
 
-    revalidatePath("/");
+    revalidateTag(contentTags.experiences, { expire: 0 });
 
     return NextResponse.json({ success: true });
   } catch (error) {

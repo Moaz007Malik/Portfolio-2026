@@ -1,22 +1,29 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { getPostBySlug, getAllPostSlugs, getAllPosts } from "@/data/blog";
+import { getPublishedPost, getPublishedPosts, type BlogPost } from "@/lib/content";
+import PageShell from "@/components/home/PageShell";
+import PageHero from "@/components/home/PageHero";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
+import { SITE_URL as siteUrl } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return getAllPostSlugs().map((slug) => ({ slug }));
+  try {
+    return (await getPublishedPosts()).map((post) => ({ slug: post.slug }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPublishedPost(slug);
 
   if (!post) {
     return { title: "Post Not Found" };
@@ -45,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function ArticleJsonLd({ post }: { post: NonNullable<ReturnType<typeof getPostBySlug>> }) {
+function ArticleJsonLd({ post }: { post: BlogPost }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -83,7 +90,7 @@ function ArticleJsonLd({ post }: { post: NonNullable<ReturnType<typeof getPostBy
   );
 }
 
-function BreadcrumbJsonLd({ post }: { post: NonNullable<ReturnType<typeof getPostBySlug>> }) {
+function BreadcrumbJsonLd({ post }: { post: BlogPost }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -107,18 +114,28 @@ function formatDate(dateString: string) {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
-export default async function BlogPostPage({ params }: Props) {
+export default function BlogPostPage({ params }: Props) {
+  return (
+    <PageShell>
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <BlogPostDetails params={params} />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+async function BlogPostDetails({ params }: Props) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const [post, allPosts] = await Promise.all([getPublishedPost(slug), getPublishedPosts()]);
 
   if (!post) {
     notFound();
   }
 
-  const allPosts = getAllPosts();
   const currentIndex = allPosts.findIndex((p) => p.slug === slug);
   const prevPost = currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
   const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
@@ -128,117 +145,77 @@ export default async function BlogPostPage({ params }: Props) {
       <ArticleJsonLd post={post} />
       <BreadcrumbJsonLd post={post} />
 
-      <main className="min-h-screen bg-zinc-950 text-white">
-        <article className="max-w-3xl mx-auto px-6 py-24 md:py-32">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white mb-8 transition-colors"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            All Posts
-          </Link>
-
-          <header className="mb-12">
-            <div className="flex flex-wrap items-center gap-4 text-sm text-zinc-500 mb-4">
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              {post.readingTime && (
-                <>
-                  <span>•</span>
-                  <span>{post.readingTime} min read</span>
-                </>
-              )}
+      <article>
+        <PageHero
+          title={post.title}
+          size="lg"
+          back={{ href: "/blog", label: "All posts" }}
+          eyebrow={`${formatDate(post.date)} · ${post.readingTime} min read`}
+        >
+          {post.excerpt && (
+            <p className="max-w-2xl text-xl leading-snug text-foreground/75 md:text-2xl">{post.excerpt}</p>
+          )}
+          {post.tags.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {post.tags.map((tag) => (
+                <span key={tag} className="label inline-flex h-8 items-center rounded-full border border-border px-3">
+                  {tag}
+                </span>
+              ))}
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-              {post.title}
-            </h1>
-            {post.excerpt && (
-              <p className="text-xl text-zinc-400">{post.excerpt}</p>
-            )}
-            {post.tags && post.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-6">
-                {post.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 bg-lime-400/10 text-lime-400 rounded-full text-sm"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </header>
+          )}
+        </PageHero>
 
+        <div className="px-5 md:px-8">
           {post.coverImage && (
-            <div className="relative aspect-video rounded-2xl overflow-hidden mb-12">
-              <Image
-                src={post.coverImage}
-                alt={post.title}
-                fill
-                className="object-cover"
-                priority
-                sizes="(max-width: 768px) 100vw, 768px"
-              />
+            <div className="relative mt-14 aspect-[21/9] overflow-hidden bg-foreground/[0.05] md:mt-20">
+              <Image src={post.coverImage} alt={post.title} fill className="object-cover" priority sizes="100vw" />
             </div>
           )}
 
-          <div
-            className="prose prose-invert prose-lg max-w-none
-              prose-headings:font-semibold prose-headings:tracking-tight
-              prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6
-              prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4
-              prose-p:text-zinc-300 prose-p:leading-relaxed
-              prose-a:text-lime-400 prose-a:no-underline hover:prose-a:underline
-              prose-strong:text-white prose-strong:font-semibold
-              prose-code:text-lime-400 prose-code:bg-zinc-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
-              prose-pre:bg-zinc-900 prose-pre:border prose-pre:border-zinc-800
-              prose-blockquote:border-lime-400 prose-blockquote:text-zinc-400
-              prose-li:text-zinc-300
-              prose-img:rounded-xl"
-            dangerouslySetInnerHTML={{ __html: post.content }}
-          />
+          <div className="mt-14 grid border-t border-border pt-12 md:mt-20 md:grid-cols-12">
+            <aside className="mb-10 md:col-span-3 md:mb-0">
+              <p className="label text-muted">Written by</p>
+              <p className="mt-3 text-lg">{post.author}</p>
+            </aside>
+            <div
+              className="prose prose-lg max-w-[72ch] dark:prose-invert md:col-span-9
+                prose-headings:font-normal prose-headings:uppercase prose-headings:tracking-[-0.02em]
+                prose-h2:mt-14 prose-h2:mb-5 prose-h2:text-3xl
+                prose-h3:mt-10 prose-h3:mb-4 prose-h3:text-2xl
+                prose-p:leading-relaxed prose-p:text-foreground/80
+                prose-a:text-foreground prose-a:underline-offset-4
+                prose-strong:font-semibold prose-strong:text-foreground
+                prose-code:rounded prose-code:bg-foreground/[0.07] prose-code:px-1.5 prose-code:py-0.5 prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none
+                prose-pre:rounded-none prose-pre:bg-[#141414]
+                prose-blockquote:border-foreground prose-blockquote:text-foreground/70
+                prose-li:text-foreground/80 prose-img:rounded-none"
+              dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+            />
+          </div>
 
-          <footer className="mt-16 pt-8 border-t border-zinc-800">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 rounded-full bg-lime-400 flex items-center justify-center text-zinc-900 font-bold text-xl">
-                M
-              </div>
-              <div>
-                <div className="font-semibold">Moaz Munawar</div>
-                <div className="text-sm text-zinc-400">Full Stack Engineer</div>
-              </div>
-            </div>
-
-            <nav className="flex justify-between">
-              {prevPost ? (
-                <Link
-                  href={`/blog/${prevPost.slug}`}
-                  className="group flex flex-col items-start max-w-[45%]"
-                >
-                  <span className="text-sm text-zinc-500 mb-1">← Older</span>
-                  <span className="font-medium group-hover:text-lime-400 transition-colors line-clamp-1">
-                    {prevPost.title}
-                  </span>
-                </Link>
-              ) : (
-                <div />
-              )}
-              {nextPost && (
-                <Link
-                  href={`/blog/${nextPost.slug}`}
-                  className="group flex flex-col items-end max-w-[45%]"
-                >
-                  <span className="text-sm text-zinc-500 mb-1">Newer →</span>
-                  <span className="font-medium group-hover:text-lime-400 transition-colors line-clamp-1">
-                    {nextPost.title}
-                  </span>
-                </Link>
-              )}
-            </nav>
-          </footer>
-        </article>
-      </main>
+          <nav className="mt-20 grid border-t border-border md:grid-cols-2" aria-label="More posts">
+            {prevPost ? (
+              <Link href={`/blog/${prevPost.slug}`} className="group block py-10 md:border-r md:border-border md:pr-8">
+                <span className="label text-muted">← Older</span>
+                <span className="mt-4 block text-[clamp(1.4rem,2.4vw,2.2rem)] uppercase leading-[1.05] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-2">
+                  {prevPost.title}
+                </span>
+              </Link>
+            ) : (
+              <div />
+            )}
+            {nextPost && (
+              <Link href={`/blog/${nextPost.slug}`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
+                <span className="label text-muted">Newer →</span>
+                <span className="mt-4 block text-[clamp(1.4rem,2.4vw,2.2rem)] uppercase leading-[1.05] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
+                  {nextPost.title}
+                </span>
+              </Link>
+            )}
+          </nav>
+        </div>
+      </article>
     </>
   );
 }

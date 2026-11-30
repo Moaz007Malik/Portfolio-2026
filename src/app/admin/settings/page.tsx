@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 interface Settings {
   heroTitle?: string;
   heroSubtitle?: string;
   heroDescription?: string;
+  introText?: string;
   aboutText?: string;
   email?: string;
   linkedIn?: string;
@@ -13,6 +15,7 @@ interface Settings {
   twitter?: string;
   location?: string;
   resume?: string;
+  portrait?: string;
   footerText?: string;
 }
 
@@ -83,7 +86,7 @@ export default function AdminSettingsPage() {
                 value={settings.heroTitle || ""}
                 onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })}
                 className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400"
-                placeholder="Hi, I'm Moaz"
+                placeholder="Moaz Munawar (shown top-left; first name is used in About)"
               />
             </div>
             <div>
@@ -95,33 +98,59 @@ export default function AdminSettingsPage() {
                 value={settings.heroSubtitle || ""}
                 onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })}
                 className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400"
-                placeholder="Full Stack Engineer"
+                placeholder="Full Stack Software Engineer (the huge two-line hero text)"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-zinc-400 mb-2">
-                Description
+                Tagline
               </label>
               <textarea
                 value={settings.heroDescription || ""}
                 onChange={(e) => setSettings({ ...settings, heroDescription: e.target.value })}
                 className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400 h-24"
+                placeholder="MERN • Next.js • TypeScript • Node.js"
               />
             </div>
           </div>
         </section>
 
         <section>
-          <h2 className="text-xl font-semibold mb-4 text-zinc-300">About Section</h2>
-          <div>
-            <label className="block text-sm font-medium text-zinc-400 mb-2">
-              About Text (Markdown supported)
-            </label>
-            <textarea
-              value={settings.aboutText || ""}
-              onChange={(e) => setSettings({ ...settings, aboutText: e.target.value })}
-              className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400 h-48"
-            />
+          <h2 className="text-xl font-semibold mb-4 text-zinc-300">Intro & About</h2>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-2">
+                Intro pitch (pinned scroll section)
+              </label>
+              <textarea
+                value={settings.introText || ""}
+                onChange={(e) => setSettings({ ...settings, introText: e.target.value })}
+                className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400 h-28"
+                placeholder="Short positioning paragraph shown after the hero."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-2">
+                About text (paragraphs separated by blank lines)
+              </label>
+              <textarea
+                value={settings.aboutText || ""}
+                onChange={(e) => setSettings({ ...settings, aboutText: e.target.value })}
+                className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400 h-48"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-2">
+                Portrait
+              </label>
+              <ImageUpload
+                value={settings.portrait || ""}
+                onChange={(url) => setSettings({ ...settings, portrait: url })}
+              />
+              <p className="mt-2 text-xs text-zinc-500">
+                Shown in the About section (rendered in grayscale). Leave empty to show the interactive ink tray instead.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -208,7 +237,7 @@ export default function AdminSettingsPage() {
               value={settings.footerText || ""}
               onChange={(e) => setSettings({ ...settings, footerText: e.target.value })}
               className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-lime-400"
-              placeholder="© 2025 Moaz Munawar. All rights reserved."
+              placeholder="Leave empty for “© <current year> Moaz Munawar. All rights reserved.”"
             />
           </div>
         </section>

@@ -1,23 +1,30 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { projects, getProjectBySlug, getAllProjectSlugs } from "@/data/projects";
+import { getProjects, getProjectBySlug, type Project } from "@/lib/content";
 import ProjectGallery from "@/components/ProjectGallery";
 import { TechIcon } from "@/components/TechIcon";
+import PageShell from "@/components/home/PageShell";
+import PageHero from "@/components/home/PageHero";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
+import { SITE_URL as siteUrl } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return getAllProjectSlugs().map((slug) => ({ slug }));
+  try {
+    return (await getProjects()).map((project) => ({ slug: project.slug }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug);
 
   if (!project) {
     return { title: "Project Not Found" };
@@ -38,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function ProjectJsonLd({ project }: { project: NonNullable<ReturnType<typeof getProjectBySlug>> }) {
+function ProjectJsonLd({ project }: { project: Project }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -60,7 +67,7 @@ function ProjectJsonLd({ project }: { project: NonNullable<ReturnType<typeof get
   );
 }
 
-function BreadcrumbJsonLd({ project }: { project: NonNullable<ReturnType<typeof getProjectBySlug>> }) {
+function BreadcrumbJsonLd({ project }: { project: Project }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -79,9 +86,29 @@ function BreadcrumbJsonLd({ project }: { project: NonNullable<ReturnType<typeof 
   );
 }
 
-export default async function ProjectPage({ params }: Props) {
+export default function ProjectPage({ params }: Props) {
+  return (
+    <PageShell>
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <ProjectDetails params={params} />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+const sections = [
+  { key: "overview", label: "Overview" },
+  { key: "problem", label: "The challenge" },
+  { key: "approach", label: "Approach" },
+  { key: "results", label: "Results" },
+] as const;
+
+const prettyUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+async function ProjectDetails({ params }: Props) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const projects = await getProjects();
+  const project = projects.find((p) => p.slug === slug);
 
   if (!project) {
     notFound();
@@ -96,200 +123,124 @@ export default async function ProjectPage({ params }: Props) {
     ...(project.images ?? []).filter((src) => src && src !== project.image),
   ];
 
-  const categoryLabel = project.category.charAt(0).toUpperCase() + project.category.slice(1);
+  const facts = [
+    { label: "Role", value: project.role },
+    { label: "Year", value: project.year },
+    { label: "Type", value: project.category.charAt(0).toUpperCase() + project.category.slice(1) },
+  ].filter((f) => f.value);
 
   return (
     <>
       <ProjectJsonLd project={project} />
       <BreadcrumbJsonLd project={project} />
 
-      <main className="min-h-screen bg-zinc-950 text-white">
-        <div className="max-w-6xl mx-auto px-6 py-24 md:py-32">
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white mb-10 transition-colors"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            All Projects
-          </Link>
+      <PageHero
+        title={project.title}
+        size="lg"
+        back={{ href: "/projects", label: "All projects" }}
+        eyebrow={`Case study ${String(currentIndex + 1).padStart(2, "0")} / ${String(projects.length).padStart(2, "0")}`}
+      >
+        {project.subtitle && (
+          <p className="max-w-2xl text-xl leading-snug text-foreground/75 md:text-2xl">{project.subtitle}</p>
+        )}
+      </PageHero>
 
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
-            <ProjectGallery
-              title={project.title}
-              images={gallery}
-              blurDataURL={project.blurDataURL}
-            />
-
-            <aside className="space-y-8">
-              <div>
-                <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-3">
-                  {project.title}
-                </h1>
-                {project.subtitle && (
-                  <p className="text-xl text-lime-400">{project.subtitle}</p>
-                )}
-              </div>
-
-              <dl className="space-y-5">
-                {project.link && (
-                  <div>
-                    <dt className="text-sm text-zinc-500 mb-1">Live URL</dt>
-                    <dd>
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-lime-400 hover:text-lime-300 break-all underline-offset-4 hover:underline"
-                      >
-                        {project.link.replace(/^https?:\/\//, "")}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-
-                {project.repoLink && (
-                  <div>
-                    <dt className="text-sm text-zinc-500 mb-1">Repository</dt>
-                    <dd>
-                      <a
-                        href={project.repoLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-zinc-200 hover:text-white break-all underline-offset-4 hover:underline"
-                      >
-                        {project.repoLink.replace(/^https?:\/\//, "")}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-
-                {project.role && (
-                  <div>
-                    <dt className="text-sm text-zinc-500 mb-1">Role</dt>
-                    <dd className="font-medium">{project.role}</dd>
-                  </div>
-                )}
-
-                <div>
-                  <dt className="text-sm text-zinc-500 mb-1">Type</dt>
-                  <dd className="font-medium">{categoryLabel}</dd>
-                </div>
-
-                {project.year && (
-                  <div>
-                    <dt className="text-sm text-zinc-500 mb-1">Year</dt>
-                    <dd className="font-medium">{project.year}</dd>
-                  </div>
-                )}
-
-                <div>
-                  <dt className="text-sm text-zinc-500 mb-3">Stack</dt>
-                  <dd className="flex flex-wrap gap-2">
-                    {project.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="inline-flex items-center gap-2 px-3 py-1 bg-lime-400/10 text-lime-400 rounded-full text-sm"
-                      >
-                        <TechIcon name={tech} className="w-3.5 h-3.5 shrink-0" />
-                        {tech}
-                      </span>
-                    ))}
-                  </dd>
-                </div>
-              </dl>
-            </aside>
-          </div>
-
-          <div className="mt-16 md:mt-20 pt-10 border-t border-zinc-800 space-y-8">
-            <p className="text-lg text-zinc-300 leading-relaxed">{project.description}</p>
-
-            {project.fullDescription && (
-              <div className="space-y-8">
-                {project.fullDescription.overview && (
-                  <section>
-                    <h2 className="text-2xl font-semibold mb-4">Overview</h2>
-                    <p className="text-zinc-400 leading-relaxed">
-                      {project.fullDescription.overview}
-                    </p>
-                  </section>
-                )}
-
-                {project.fullDescription.problem && (
-                  <section>
-                    <h2 className="text-2xl font-semibold mb-4">The Challenge</h2>
-                    <p className="text-zinc-400 leading-relaxed">
-                      {project.fullDescription.problem}
-                    </p>
-                  </section>
-                )}
-
-                {project.fullDescription.approach && (
-                  <section>
-                    <h2 className="text-2xl font-semibold mb-4">Approach</h2>
-                    <p className="text-zinc-400 leading-relaxed">
-                      {project.fullDescription.approach}
-                    </p>
-                  </section>
-                )}
-
-                {project.fullDescription.features && project.fullDescription.features.length > 0 && (
-                  <section>
-                    <h2 className="text-2xl font-semibold mb-4">Key Features</h2>
-                    <ul className="space-y-3">
-                      {project.fullDescription.features.map((feature, i) => (
-                        <li key={i} className="flex items-start gap-3 text-zinc-400">
-                          <span className="text-lime-400 mt-1">✓</span>
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-
-                {project.fullDescription.results && (
-                  <section>
-                    <h2 className="text-2xl font-semibold mb-4">Results</h2>
-                    <p className="text-zinc-400 leading-relaxed">
-                      {project.fullDescription.results}
-                    </p>
-                  </section>
-                )}
-              </div>
-            )}
-          </div>
-
-          <nav className="mt-16 pt-8 border-t border-zinc-800">
-            <div className="flex justify-between">
-              {prevProject ? (
-                <Link
-                  href={`/projects/${prevProject.slug}`}
-                  className="group flex flex-col items-start"
-                >
-                  <span className="text-sm text-zinc-500 mb-1">← Previous</span>
-                  <span className="font-medium group-hover:text-lime-400 transition-colors">
-                    {prevProject.title}
-                  </span>
-                </Link>
-              ) : (
-                <div />
-              )}
-              {nextProject && (
-                <Link
-                  href={`/projects/${nextProject.slug}`}
-                  className="group flex flex-col items-end"
-                >
-                  <span className="text-sm text-zinc-500 mb-1">Next →</span>
-                  <span className="font-medium group-hover:text-lime-400 transition-colors">
-                    {nextProject.title}
-                  </span>
-                </Link>
-              )}
-            </div>
-          </nav>
+      <div className="px-5 md:px-8">
+        <div className="mt-14 md:mt-20">
+          <ProjectGallery title={project.title} images={gallery} blurDataURL={project.blurDataURL} />
         </div>
-      </main>
+
+        <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-border pt-8 md:grid-cols-4">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="label text-muted">{fact.label}</dt>
+              <dd className="mt-3 text-lg">{fact.value}</dd>
+            </div>
+          ))}
+          {(project.link || project.repoLink) && (
+            <div>
+              <dt className="label text-muted">Links</dt>
+              <dd className="mt-3 flex flex-col gap-1.5 text-lg">
+                {project.link && (
+                  <a href={project.link} target="_blank" rel="noopener noreferrer" className="hover-line self-start break-all">
+                    {prettyUrl(project.link)} ↗
+                  </a>
+                )}
+                {project.repoLink && (
+                  <a href={project.repoLink} target="_blank" rel="noopener noreferrer" className="hover-line self-start">
+                    Source code ↗
+                  </a>
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        <div className="mt-10 flex flex-wrap gap-2">
+          {project.technologies.map((tech) => (
+            <span key={tech} className="label inline-flex h-9 items-center gap-2 rounded-full border border-border px-4">
+              <TechIcon name={tech} className="h-3.5 w-3.5 shrink-0" />
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-20 border-t border-border md:mt-28">
+          <section className="grid gap-4 py-10 md:grid-cols-12 md:py-14">
+            <h2 className="label text-muted md:col-span-3">Summary</h2>
+            <p className="text-2xl leading-snug md:col-span-9 md:text-3xl">{project.description}</p>
+          </section>
+
+          {sections.map(({ key, label }) => {
+            const text = project.fullDescription?.[key];
+            if (!text) return null;
+            return (
+              <section key={key} className="grid gap-4 border-t border-border py-10 md:grid-cols-12 md:py-14">
+                <h2 className="label text-muted md:col-span-3">{label}</h2>
+                <p className="text-lg leading-relaxed text-foreground/80 md:col-span-9 md:text-xl">{text}</p>
+              </section>
+            );
+          })}
+
+          {project.fullDescription?.features && project.fullDescription.features.length > 0 && (
+            <section className="grid gap-4 border-t border-border py-10 md:grid-cols-12 md:py-14">
+              <h2 className="label text-muted md:col-span-3">Key features</h2>
+              <ul className="md:col-span-9">
+                {project.fullDescription.features.map((feature, i) => (
+                  <li
+                    key={i}
+                    className="flex gap-6 border-b border-border py-4 text-lg leading-relaxed text-foreground/80 first:pt-0 last:border-0"
+                  >
+                    <span className="label mt-1.5 tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        <nav className="mt-16 grid border-t border-border md:grid-cols-2" aria-label="More projects">
+          {prevProject ? (
+            <Link href={`/projects/${prevProject.slug}`} className="group block py-10 md:border-r md:border-border md:pr-8">
+              <span className="label text-muted">← Previous</span>
+              <span className="display mt-4 block text-[clamp(2rem,4vw,4rem)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-2">
+                {prevProject.title}
+              </span>
+            </Link>
+          ) : (
+            <div />
+          )}
+          {nextProject && (
+            <Link href={`/projects/${nextProject.slug}`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
+              <span className="label text-muted">Next →</span>
+              <span className="display mt-4 block text-[clamp(2rem,4vw,4rem)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
+                {nextProject.title}
+              </span>
+            </Link>
+          )}
+        </nav>
+      </div>
     </>
   );
 }

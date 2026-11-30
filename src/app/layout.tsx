@@ -1,40 +1,40 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Outfit, Syne } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import SiteChrome from "@/components/SiteChrome";
+import { prefsBootScript } from "@/components/ink/boot-script";
+import { SITE_URL } from "@/lib/site";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
+const uncutSans = localFont({
+  variable: "--font-uncut",
   display: "swap",
+  src: [
+    { path: "../../node_modules/@fontsource/uncut-sans/files/uncut-sans-latin-300-normal.woff2", weight: "300" },
+    { path: "../../node_modules/@fontsource/uncut-sans/files/uncut-sans-latin-400-normal.woff2", weight: "400" },
+    { path: "../../node_modules/@fontsource/uncut-sans/files/uncut-sans-latin-500-normal.woff2", weight: "500" },
+    { path: "../../node_modules/@fontsource/uncut-sans/files/uncut-sans-latin-600-normal.woff2", weight: "600" },
+  ],
 });
-
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#e9e9e6",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Moaz Munawar | Full Stack Software Engineer — MERN, Next.js, TypeScript",
     template: "%s | Moaz Munawar",
   },
   description:
-    "Moaz Munawar is a Full Stack Software Engineer based in Lahore, Pakistan, specializing in MERN Stack, Next.js, and TypeScript. Building scalable enterprise web applications, government platforms, and modern digital solutions.",
+    "Moaz Munawar (Moaz Malik) is a Full Stack Software Engineer in Lahore, Pakistan, specializing in MERN, Next.js and TypeScript, building enterprise and government platforms including pmyp.gov.pk.",
   keywords: [
     "Moaz Munawar",
+    "Moaz Malik",
     "Full Stack Developer",
     "Software Engineer",
     "MERN Stack",
@@ -46,9 +46,10 @@ export const metadata: Metadata = {
     "Web Developer",
     "Lahore",
     "Pakistan",
-    "Government College University Faisalabad",
+    "hire MERN developer",
+    "Next.js developer Pakistan",
   ],
-  authors: [{ name: "Moaz Munawar", url: siteUrl }],
+  authors: [{ name: "Moaz Munawar", url: SITE_URL }],
   creator: "Moaz Munawar",
   publisher: "Moaz Munawar",
   formatDetection: {
@@ -57,23 +58,22 @@ export const metadata: Metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: siteUrl,
+    canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: siteUrl,
+    url: "/",
     siteName: "Moaz Munawar Portfolio",
     title: "Moaz Munawar | Full Stack Software Engineer — MERN, Next.js, TypeScript",
     description:
       "Full Stack Software Engineer based in Lahore, Pakistan. Building scalable enterprise web applications with MERN Stack, Next.js, and TypeScript.",
     images: [
       {
-        url: "/og-image.png",
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
         alt: "Moaz Munawar - Full Stack Software Engineer",
-        type: "image/png",
       },
     ],
   },
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     title: "Moaz Munawar | Full Stack Software Engineer",
     description:
       "Full Stack Software Engineer based in Lahore, Pakistan. MERN Stack, Next.js, TypeScript.",
-    images: ["/og-image.png"],
+    images: ["/twitter-image"],
     creator: "@moazmunawar",
   },
   robots: {
@@ -97,101 +97,96 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/icon",
-    apple: "/apple-icon",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "32x32" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
   manifest: "/manifest.webmanifest",
   category: "technology",
 };
 
 function JsonLd() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moazmalik.vercel.app";
-  
-  const personSchema = {
+  const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": `${siteUrl}/#person`,
-    name: "Moaz Munawar",
-    givenName: "Moaz",
-    familyName: "Munawar",
-    jobTitle: "Full Stack Software Engineer",
-    description:
-      "Full Stack Software Engineer specializing in MERN Stack, Next.js, and TypeScript. Building scalable enterprise web applications.",
-    url: siteUrl,
-    email: "mailto:moaz007malik@gmail.com",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Lahore",
-      addressCountry: "Pakistan",
-    },
-    alumniOf: {
-      "@type": "CollegeOrUniversity",
-      name: "Government College University",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Faisalabad",
-        addressCountry: "Pakistan",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: "Moaz Munawar",
+        alternateName: ["Moaz Malik"],
+        givenName: "Moaz",
+        familyName: "Munawar",
+        jobTitle: "Full Stack Software Engineer",
+        description:
+          "Full Stack Software Engineer specializing in MERN Stack, Next.js, and TypeScript. Building scalable enterprise web applications.",
+        url: SITE_URL,
+        image: `${SITE_URL}/portrait.webp`,
+        email: "mailto:moaz007malik@gmail.com",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Lahore",
+          addressCountry: "PK",
+        },
+        alumniOf: {
+          "@type": "CollegeOrUniversity",
+          name: "Government College University, Faisalabad",
+        },
+        knowsAbout: [
+          "MERN Stack",
+          "Next.js",
+          "TypeScript",
+          "React",
+          "Node.js",
+          "MongoDB",
+        ],
+        sameAs: [
+          "https://www.linkedin.com/in/moaz-munawar/",
+          "https://github.com/Moaz007Malik",
+          "https://devpost.com/moaz007malik",
+        ],
       },
-    },
-    knowsAbout: [
-      "MERN Stack",
-      "Next.js",
-      "TypeScript",
-      "React",
-      "Node.js",
-      "MongoDB",
-      "SQL Server",
-      "REST APIs",
-      "Enterprise Software Development",
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: "Moaz Munawar Portfolio",
+        publisher: { "@id": `${SITE_URL}/#person` },
+      },
+      {
+        "@type": "ProfilePage",
+        url: SITE_URL,
+        mainEntity: { "@id": `${SITE_URL}/#person` },
+      },
     ],
-    sameAs: ["https://www.linkedin.com/in/moaz-munawar/"],
-  };
-
-  const websiteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${siteUrl}/#website`,
-    url: siteUrl,
-    name: "Moaz Munawar Portfolio",
-    description:
-      "Personal portfolio of Moaz Munawar, Full Stack Software Engineer based in Lahore, Pakistan.",
-    publisher: {
-      "@id": `${siteUrl}/#person`,
-    },
-    inLanguage: "en-US",
   };
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
   );
 }
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: prefsBootScript }} />
         <JsonLd />
       </head>
-      <body
-        className={`${outfit.variable} ${syne.variable} font-sans antialiased`}
-        suppressHydrationWarning
-      >
+      <body className={`${uncutSans.variable} antialiased`}>
         <Providers>
-          <SiteChrome />
           {children}
+          <Suspense fallback={null}>
+            <SiteChrome />
+          </Suspense>
         </Providers>
       </body>
     </html>

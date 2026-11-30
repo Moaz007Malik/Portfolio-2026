@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { db, blogPosts } from "@/lib/db";
+import { requireDb, blogPosts } from "@/lib/db";
 import { eq, desc } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
+import { contentTags } from "@/lib/content";
 
 export async function GET() {
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
-    const all = await db
+    const all = await requireDb()
       .select()
       .from(blogPosts)
       .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt));
@@ -30,7 +36,7 @@ export async function POST(request: NextRequest) {
     const wordCount = data.content?.split(/\s+/).length || 0;
     const readingTime = Math.ceil(wordCount / 200);
     
-    const [newPost] = await db.insert(blogPosts).values({
+    const [newPost] = await requireDb().insert(blogPosts).values({
       slug: data.slug,
       title: data.title,
       excerpt: data.excerpt,
@@ -43,10 +49,7 @@ export async function POST(request: NextRequest) {
       publishedAt: data.published ? new Date() : null,
     }).returning();
 
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${newPost.slug}`);
-    revalidatePath("/");
-    revalidatePath("/rss.xml");
+    revalidateTag(contentTags.blog, { expire: 0 });
 
     return NextResponse.json(newPost);
   } catch (error) {
@@ -67,12 +70,13 @@ export async function PUT(request: NextRequest) {
     const wordCount = data.content?.split(/\s+/).length || 0;
     const readingTime = Math.ceil(wordCount / 200);
 
-    const existing = await db.select().from(blogPosts).where(eq(blogPosts.id, data.id)).limit(1);
+    const existing = await requireDb().select().from(blogPosts).where(eq(blogPosts.id, data.id)).limit(1);
     const wasPublished = existing[0]?.published;
     
-    const [updated] = await db
+    const [updated] = await requireDb()
       .update(blogPosts)
       .set({
+        slug: data.slug,
         title: data.title,
         excerpt: data.excerpt,
         content: data.content,
@@ -87,10 +91,7 @@ export async function PUT(request: NextRequest) {
       .where(eq(blogPosts.id, data.id))
       .returning();
 
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${updated.slug}`);
-    revalidatePath("/");
-    revalidatePath("/rss.xml");
+    revalidateTag(contentTags.blog, { expire: 0 });
 
     return NextResponse.json(updated);
   } catch (error) {
@@ -113,11 +114,9 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "ID required" }, { status: 400 });
     }
 
-    await db.delete(blogPosts).where(eq(blogPosts.id, parseInt(id)));
+    await requireDb().delete(blogPosts).where(eq(blogPosts.id, parseInt(id)));
 
-    revalidatePath("/blog");
-    revalidatePath("/");
-    revalidatePath("/rss.xml");
+    revalidateTag(contentTags.blog, { expire: 0 });
 
     return NextResponse.json({ success: true });
   } catch (error) {

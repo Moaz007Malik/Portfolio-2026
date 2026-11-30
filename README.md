@@ -57,7 +57,7 @@ Create a `.env.local` file with the following:
 
 ```env
 # Site URL (required for SEO)
-NEXT_PUBLIC_SITE_URL=https://moazmalik.vercel.app
+NEXT_PUBLIC_SITE_URL=https://moazmalik.com
 
 # Database (Neon Postgres - free tier)
 # Get your URL at https://neon.tech/
@@ -202,3 +202,4 @@ MIT License - feel free to use this as a template for your own portfolio.
 - **Email**: moazmalik.dev@gmail.com
 - **LinkedIn**: [linkedin.com/in/moaz-malik-dev](https://www.linkedin.com/in/moaz-malik-dev/)
 - **GitHub**: [github.com/Moaz007Malik](https://github.com/Moaz007Malik)
+# Portfolio-2026
