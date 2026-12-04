@@ -18,9 +18,16 @@ export const metadata: Metadata = {
   },
 };
 
+function resumeDownloadHref(resumeUrl: string) {
+  const version = resumeUrl.includes("?v=") ? resumeUrl.split("?v=")[1] : "";
+  return version ? `/api/resume/download?v=${version}` : "/api/resume/download";
+}
+
 export default async function ResumePage() {
   const settings = await getSiteSettings();
   const hasResume = Boolean(settings.resume);
+  const resumeSrc = settings.resume || RESUME_PUBLIC_PATH;
+  const downloadSrc = resumeDownloadHref(resumeSrc);
 
   return (
     <PageShell>
@@ -32,13 +39,13 @@ export default async function ResumePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href="/api/resume/download"
+                href={downloadSrc}
                 className="label inline-flex h-11 items-center rounded-full bg-foreground px-6 text-background transition-opacity hover:opacity-90"
               >
                 Download PDF ↓
               </a>
               <a
-                href={RESUME_PUBLIC_PATH}
+                href={resumeSrc}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="label inline-flex h-11 items-center rounded-full border border-foreground px-6 transition-colors hover:bg-foreground hover:text-background"
@@ -65,7 +72,7 @@ export default async function ResumePage() {
           <div className="overflow-hidden rounded-[1.25rem] border border-border bg-background shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)]">
             <iframe
               title="Moaz Munawar resume"
-              src={`${RESUME_PUBLIC_PATH}#view=FitH`}
+              src={`${resumeSrc}#view=FitH`}
               className="h-[min(85vh,1100px)] w-full bg-white"
             />
           </div>

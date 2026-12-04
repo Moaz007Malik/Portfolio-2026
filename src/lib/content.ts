@@ -174,7 +174,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       }
     }
     // Only treat our free API path as a published resume (ignore legacy Cloudinary/Blob URLs)
-    settings.resume = settings.resume === "/api/resume" ? "/api/resume" : "";
+    settings.resume =
+      typeof settings.resume === "string" &&
+      (settings.resume === "/api/resume" || settings.resume.startsWith("/api/resume?"))
+        ? settings.resume
+        : "";
   } catch (error) {
     console.error("getSiteSettings failed; using defaults", error);
   }
