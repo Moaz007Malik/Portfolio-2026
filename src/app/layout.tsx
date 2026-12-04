@@ -125,6 +125,11 @@ function JsonLd() {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#stackerra`,
+        name: "Stackerra",
+      },
+      {
         "@type": "Person",
         "@id": `${SITE_URL}/#person`,
         name: "Moaz Munawar",
@@ -147,10 +152,15 @@ function JsonLd() {
           addressLocality: "Lahore",
           addressCountry: "PK",
         },
-        worksFor: {
-          "@type": "Organization",
-          name: "Stackerra",
+        homeLocation: {
+          "@type": "Place",
+          name: "Lahore, Pakistan",
         },
+        nationality: {
+          "@type": "Country",
+          name: "Pakistan",
+        },
+        worksFor: { "@id": `${SITE_URL}/#stackerra` },
         alumniOf: {
           "@type": "CollegeOrUniversity",
           name: "Government College University, Faisalabad",
@@ -171,6 +181,11 @@ function JsonLd() {
           "https://devpost.com/moaz007malik",
           "https://x.com/MoazMalik12",
         ],
+        subjectOf: [
+          `${SITE_URL}/projects/digital-youth-hub/`,
+          `${SITE_URL}/projects/pmyb-als/`,
+          `${SITE_URL}/services/`,
+        ],
       },
       {
         "@type": "WebSite",
@@ -186,6 +201,8 @@ function JsonLd() {
         "@id": `${SITE_URL}/#profile`,
         url: `${SITE_URL}/`,
         name: "Moaz Munawar, Full Stack Software Engineer",
+        description:
+          "Profile of Moaz Munawar, also known as Moaz Malik, a full stack software engineer based in Lahore, Pakistan.",
         dateModified: "2026-12-05",
         mainEntity: { "@id": `${SITE_URL}/#person` },
       },

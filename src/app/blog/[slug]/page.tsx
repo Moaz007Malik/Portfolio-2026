@@ -188,6 +188,10 @@ async function BlogPostDetails({ params }: Props) {
             <aside className="mb-10 md:col-span-3 md:mb-0">
               <p className="label text-muted">Written by</p>
               <p className="mt-3 text-lg">{post.author}</p>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-foreground/70">
+                Moaz Munawar, also known as Moaz Malik, is a full stack software engineer in Lahore building
+                government and enterprise apps with Next.js, MERN and TypeScript.
+              </p>
             </aside>
             <div className="md:col-span-9">
               <div
