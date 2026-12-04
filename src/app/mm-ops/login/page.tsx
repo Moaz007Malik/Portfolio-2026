@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { adminPath } from "@/lib/admin-path";
 
 function sanitizeCallbackUrl(value: string | null) {
@@ -24,26 +23,22 @@ function sanitizeCallbackUrl(value: string | null) {
 }
 
 export default function LoginPage() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const callbackUrl = useMemo(
-    () => sanitizeCallbackUrl(searchParams.get("callbackUrl")),
-    [searchParams]
-  );
+  const [callbackUrl, setCallbackUrl] = useState(adminPath());
 
   useEffect(() => {
-    const raw = searchParams.get("callbackUrl");
-    if (!raw) return;
-
+    const url = new URL(window.location.href);
+    const raw = url.searchParams.get("callbackUrl");
     const clean = sanitizeCallbackUrl(raw);
-    if (clean === adminPath()) {
-      router.replace(adminPath("login"));
+    setCallbackUrl(clean);
+
+    if (raw && clean === adminPath()) {
+      window.history.replaceState({}, "", adminPath("login"));
     }
-  }, [router, searchParams]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,8 +56,7 @@ export default function LoginPage() {
       if (result?.error) {
         setError("Invalid email or password");
       } else {
-        router.push(callbackUrl);
-        router.refresh();
+        window.location.assign(callbackUrl);
       }
     } catch {
       setError("An error occurred. Please try again.");
