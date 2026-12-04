@@ -120,16 +120,24 @@ export default function HeroSection({ settings, ready }: Props) {
             <p>{settings.heroDescription}</p>
             <p>{settings.location}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => scrollToTarget("#intro")}
-            className="hero-meta label pointer-events-auto mr-20 flex items-center gap-2 justify-self-end md:mr-24"
-          >
-            Scroll
-            <svg viewBox="0 0 14 14" className="h-3.5 w-3.5" aria-hidden>
-              <path d="M7 1v12M2 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-            </svg>
-          </button>
+          <div className="hero-meta pointer-events-auto mr-20 flex flex-col items-end gap-3 justify-self-end md:mr-24">
+            <a
+              href="/services/"
+              className="label inline-flex h-10 items-center rounded-full border border-white/60 px-5 transition-colors hover:bg-white hover:text-black"
+            >
+              Hire me →
+            </a>
+            <button
+              type="button"
+              onClick={() => scrollToTarget("#intro")}
+              className="label flex items-center gap-2"
+            >
+              Scroll
+              <svg viewBox="0 0 14 14" className="h-3.5 w-3.5" aria-hidden>
+                <path d="M7 1v12M2 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>

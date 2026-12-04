@@ -220,9 +220,20 @@ async function ProjectDetails({ params }: Props) {
           )}
         </div>
 
-        <nav className="mt-16 grid border-t border-border md:grid-cols-2" aria-label="More projects">
+        <aside className="mt-16 border-t border-border py-10 md:py-14">
+          <p className="label text-muted">Next step</p>
+          <p className="mt-4 max-w-2xl text-2xl leading-snug md:text-3xl">
+            Need a similar build?{" "}
+            <Link href="/services/" className="hover-line">
+              Hire me for Next.js / MERN work
+            </Link>
+            .
+          </p>
+        </aside>
+
+        <nav className="mt-4 grid border-t border-border md:grid-cols-2" aria-label="More projects">
           {prevProject ? (
-            <Link href={`/projects/${prevProject.slug}`} className="group block py-10 md:border-r md:border-border md:pr-8">
+            <Link href={`/projects/${prevProject.slug}/`} className="group block py-10 md:border-r md:border-border md:pr-8">
               <span className="label text-muted">← Previous</span>
               <span className="display mt-4 block text-[clamp(2rem,4vw,4rem)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-2">
                 {prevProject.title}
@@ -232,7 +243,7 @@ async function ProjectDetails({ params }: Props) {
             <div />
           )}
           {nextProject && (
-            <Link href={`/projects/${nextProject.slug}`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
+            <Link href={`/projects/${nextProject.slug}/`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
               <span className="label text-muted">Next →</span>
               <span className="display mt-4 block text-[clamp(2rem,4vw,4rem)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
                 {nextProject.title}

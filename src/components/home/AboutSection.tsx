@@ -127,14 +127,22 @@ export default function AboutSection({ settings, current }: Props) {
         </div>
       </div>
 
-      {settings.resume && (
+      <div className="mt-14 flex flex-wrap gap-3">
         <a
-          href="/resume"
-          className="label mt-14 inline-flex h-11 items-center gap-3 rounded-full border border-foreground px-6 transition-colors duration-500 hover:bg-foreground hover:text-background"
+          href="/services/"
+          className="label inline-flex h-11 items-center gap-3 rounded-full bg-foreground px-6 text-background transition-opacity duration-500 hover:opacity-90"
         >
-          View résumé →
+          Hire me →
         </a>
-      )}
+        {settings.resume && (
+          <a
+            href="/resume/"
+            className="label inline-flex h-11 items-center gap-3 rounded-full border border-foreground px-6 transition-colors duration-500 hover:bg-foreground hover:text-background"
+          >
+            View résumé →
+          </a>
+        )}
+      </div>
     </section>
   );
 }

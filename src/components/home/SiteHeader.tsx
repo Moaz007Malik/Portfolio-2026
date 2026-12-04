@@ -8,7 +8,7 @@ import { lockScroll, scrollToTarget } from "@/components/ink/scroll";
 
 export const navLinks = [
   { label: "Work", href: "/#work" },
-  { label: "Services", href: "/services" },
+  { label: "Hire me", href: "/services/" },
   { label: "About", href: "/#about" },
   { label: "Experience", href: "/#experience" },
   { label: "Resume", href: "/resume" },

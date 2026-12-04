@@ -89,6 +89,9 @@ export const metadata: Metadata = {
     creator: "@MoazMalik12",
     site: "@MoazMalik12",
   },
+  verification: {
+    other: { "msvalidate.01": "14DEB44EABA905D41067F3438ED99D41" },
+  },
   robots: {
     index: true,
     follow: true,

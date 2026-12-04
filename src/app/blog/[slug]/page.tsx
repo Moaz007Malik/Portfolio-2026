@@ -221,6 +221,19 @@ async function BlogPostDetails({ params }: Props) {
                   </dl>
                 </section>
               )}
+
+              {post.slug === "hire-full-stack-developer-pakistan" && (
+                <aside className="mt-16 max-w-[72ch] border-t border-border pt-12">
+                  <p className="label text-muted">Ready to hire</p>
+                  <p className="mt-4 text-2xl leading-snug">
+                    If you&apos;re looking for a full stack developer in Lahore or remotely, see how I work on the{" "}
+                    <Link href="/services/" className="underline underline-offset-4">
+                      services page
+                    </Link>
+                    .
+                  </p>
+                </aside>
+              )}
             </div>
           </div>
 
