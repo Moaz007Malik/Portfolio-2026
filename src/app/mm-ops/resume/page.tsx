@@ -6,7 +6,7 @@ import ResumeUpload from "@/components/admin/ResumeUpload";
 
 export default function AdminResumePage() {
   const [resume, setResume] = useState("");
-  const [previewKey, setPreviewKey] = useState(() => Date.now());
+  const [previewKey, setPreviewKey] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
