@@ -90,7 +90,11 @@ export const metadata: Metadata = {
     site: "@MoazMalik12",
   },
   verification: {
-    other: { "msvalidate.01": "14DEB44EABA905D41067F3438ED99D41" },
+    other: {
+      "msvalidate.01": "14DEB44EABA905D41067F3438ED99D41",
+      "ahrefs-site-verification":
+        "0ce293dfe66803cc3460f7a7952af679a5c99ce557fed0f92196c61fc4347dec",
+    },
   },
   robots: {
     index: true,
