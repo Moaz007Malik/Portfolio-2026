@@ -84,12 +84,13 @@ export default function ConnectSection({ settings }: { settings: SiteSettings })
           </div>
         </div>
 
-        <h2 aria-label="Let's connect" className="display my-auto py-16 text-[23vw] md:text-[17vw]">
+        <h2 className="display my-auto py-16 text-[23vw] md:text-[17vw]">
+          <span className="sr-only">Let&apos;s connect</span>
           <span className="connect-word line-mask block">
-            <SplitChars text="Let's" />
+            <SplitChars text="Let's" accessible={false} />
           </span>
           <span className="connect-word line-mask block text-right">
-            <SplitChars text="Connect!" />
+            <SplitChars text="Connect!" accessible={false} />
           </span>
         </h2>
 

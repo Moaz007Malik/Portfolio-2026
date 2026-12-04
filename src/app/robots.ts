@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [`/${ADMIN_BASE_PATH}`, `/${ADMIN_BASE_PATH}/`, "/admin", "/admin/", "/api/"],
     },
     sitemap: "https://moazmalik.com/sitemap.xml",
-    host: "https://moazmalik.com",
+    host: "https://moazmalik.com/",
   };
 }

@@ -119,9 +119,10 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
                   className={`absolute inset-0 flex flex-col justify-center ${isActive ? "z-10" : "pointer-events-none z-0"}`}
                 >
                   {[
-                    <h3 key="t" className="display text-[clamp(2.4rem,4.6vw,5.4rem)] leading-[0.9]">
+                    // Visual title only — semantic <h3> lives in the index / mobile list
+                    <p key="t" className="display text-[clamp(2.4rem,4.6vw,5.4rem)] leading-[0.9]">
                       {project.title}
-                    </h3>,
+                    </p>,
                     <p key="m" className="label mt-6 text-muted">
                       {[project.role, project.year, project.category].filter(Boolean).join(" · ")}
                     </p>,
@@ -180,6 +181,8 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
               key={project.slug}
               type="button"
               onClick={() => jumpTo(i)}
+              aria-label={`Show ${project.title}`}
+              aria-current={i === active ? "true" : undefined}
               className={`group text-left transition-colors duration-500 ${i === active ? "text-foreground" : "text-muted hover:text-foreground"}`}
             >
               <span className="relative block h-px w-full bg-faint">
@@ -191,7 +194,7 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
                   style={{ transform: "scaleX(0)" }}
                 />
               </span>
-              <span className="label mt-3 flex gap-2">
+              <span className="label mt-3 flex gap-2" aria-hidden>
                 <span className="tabular-nums">{pad(i + 1)}</span>
                 <span className="truncate">{project.title}</span>
               </span>

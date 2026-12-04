@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Prefer trailing-slash URLs (canonical + sitemap use /)
+  trailingSlash: true,
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {
     formats: ["image/avif", "image/webp"],
@@ -15,6 +17,16 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "moazmalik.vercel.app" }],
+        destination: "https://moazmalik.com/:path*",
+        permanent: true,
+      },
+    ];
   },
   turbopack: {
     rules: {

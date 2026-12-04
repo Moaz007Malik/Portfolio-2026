@@ -62,10 +62,8 @@ export default function AboutSection({ settings, current }: Props) {
       <SectionLabel>About</SectionLabel>
 
       <div className="about-stage relative mt-10 flex justify-center md:mt-16">
-        <h2
-          className="pointer-events-none absolute inset-0 z-20 m-0 text-[clamp(3.5rem,11.5vw,13.125rem)] leading-[0.86] tracking-[-0.02em] text-white mix-blend-difference"
-          aria-label={`Hi, I'm ${firstName}.`}
-        >
+        <h2 className="pointer-events-none absolute inset-0 z-20 m-0 text-[clamp(3.5rem,11.5vw,13.125rem)] leading-[0.86] tracking-[-0.02em] text-white mix-blend-difference">
+          <span className="sr-only">{`Hi, I'm ${firstName}.`}</span>
           <span aria-hidden className="about-hi display absolute left-0 top-[12%] block whitespace-nowrap">
             Hi, I&apos;m
           </span>

@@ -705,7 +705,7 @@ const seedSettings = [
       "I build products after doing the research, and I use modern tools to ship faster without letting the quality slip. Right now I'm crafting full-stack experiences with the MERN stack, Next.js, and TypeScript — from government platforms and enterprise dashboards to the side projects I ship for fun. I care about clean architecture, fast interfaces, and systems that still feel good to use months later.",
   },
   { key: "portrait", value: "/portrait.webp" },
-  { key: "aboutText", value: "I'm a Full Stack Software Engineer passionate about building scalable, high-performance web applications. With expertise in the MERN stack, Next.js, and TypeScript, I transform complex requirements into elegant digital solutions. Currently at Stackerra, I've built enterprise systems serving thousands of users, including the Digital Youth Hub for the Prime Minister Youth Programme (built at Corvit Networks)." },
+  { key: "aboutText", value: "I'm Moaz Munawar (Muhammad Moaz Munawar), a Full Stack Software Engineer based in Lahore, Pakistan, also known as Moaz Malik. With expertise in the MERN stack, Next.js, and TypeScript, I transform complex requirements into elegant digital solutions. Currently at Stackerra, I've built enterprise systems serving thousands of users, including the Digital Youth Hub for the Prime Minister Youth Programme (built at Corvit Networks).\n\nWhen I'm not working, I'm usually reading, sketching ideas, or experimenting with new frameworks and side projects." },
   { key: "email", value: "moazmalik.dev@gmail.com" },
   { key: "linkedIn", value: "https://www.linkedin.com/in/moaz-malik-dev/" },
   { key: "github", value: "https://github.com/Moaz007Malik" },

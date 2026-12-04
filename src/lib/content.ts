@@ -36,11 +36,11 @@ const defaultSettings: SiteSettings = {
   introText:
     "I build products after doing the research, and I use modern tools to ship faster without letting the quality slip. Right now I'm crafting full-stack experiences with the MERN stack, Next.js, and TypeScript — from government platforms and enterprise dashboards to the side projects I ship for fun. I care about clean architecture, fast interfaces, and systems that still feel good to use months later.",
   aboutText:
-    "I'm a Full Stack Software Engineer passionate about building scalable, high-performance web applications. With expertise in the MERN stack, Next.js, and TypeScript, I transform complex requirements into elegant digital solutions. Currently at Stackerra, I've built enterprise systems serving thousands of users, including the Digital Youth Hub for the Prime Minister Youth Programme (built at Corvit Networks).\n\nWhen I'm not working, I'm usually reading, sketching ideas, or experimenting with new frameworks and side projects.",
+    "I'm Moaz Munawar (Muhammad Moaz Munawar), a Full Stack Software Engineer based in Lahore, Pakistan, also known as Moaz Malik. With expertise in the MERN stack, Next.js, and TypeScript, I transform complex requirements into elegant digital solutions. Currently at Stackerra, I've built enterprise systems serving thousands of users, including the Digital Youth Hub for the Prime Minister Youth Programme (built at Corvit Networks).\n\nWhen I'm not working, I'm usually reading, sketching ideas, or experimenting with new frameworks and side projects.",
   email: "moaz007malik@gmail.com",
   linkedIn: "https://www.linkedin.com/in/moaz-munawar/",
   github: "https://github.com/Moaz007Malik",
-  twitter: "",
+  twitter: "https://x.com/MoazMalik12",
   location: "Lahore, Pakistan",
   resume: "",
   portrait: "/portrait.webp",
@@ -70,6 +70,7 @@ export interface Project {
   role?: string;
   year?: string;
   featured: boolean;
+  updatedAt?: string;
 }
 
 export interface Experience {
@@ -84,6 +85,7 @@ export interface Experience {
   highlights: string[];
   technologies: string[];
   isCurrent: boolean;
+  updatedAt?: string;
 }
 
 export interface ServiceItem {
@@ -218,6 +220,7 @@ export async function getProjects(): Promise<Project[]> {
       role: row.role || undefined,
       year: row.year || undefined,
       featured: row.featured ?? false,
+      updatedAt: (row.updatedAt ?? row.createdAt)?.toISOString(),
     }));
   } catch (error) {
     console.error("getProjects failed", error);
@@ -259,6 +262,7 @@ export async function getExperiences(): Promise<Experience[]> {
         highlights: achievements.length > 0 ? achievements : row.description ? [row.description] : [],
         technologies: row.technologies ?? [],
         isCurrent: row.current ?? false,
+        updatedAt: (row.updatedAt ?? row.createdAt)?.toISOString(),
       };
     });
   } catch (error) {

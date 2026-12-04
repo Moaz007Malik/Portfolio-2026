@@ -27,14 +27,16 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Moaz Munawar | Full Stack Software Engineer — MERN, Next.js, TypeScript",
+    default: "Moaz Munawar | Full Stack Engineer (MERN, Next.js) in Lahore",
     template: "%s | Moaz Munawar",
   },
   description:
-    "Moaz Munawar (Moaz Malik) is a Full Stack Software Engineer in Lahore, Pakistan, specializing in MERN, Next.js and TypeScript, building enterprise and government platforms including pmyp.gov.pk.",
+    "Muhammad Moaz Munawar (Moaz Munawar, also known as Moaz Malik) is a full stack engineer in Lahore building government and enterprise apps with MERN, Next.js, and TypeScript.",
   keywords: [
     "Moaz Munawar",
     "Moaz Malik",
+    "Muhammad Moaz Munawar",
+    "Muhammad Moaz",
     "Full Stack Developer",
     "Software Engineer",
     "MERN Stack",
@@ -65,9 +67,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "/",
     siteName: "Moaz Munawar Portfolio",
-    title: "Moaz Munawar | Full Stack Software Engineer — MERN, Next.js, TypeScript",
+    title: "Moaz Munawar | Full Stack Engineer (MERN, Next.js) in Lahore",
     description:
-      "Full Stack Software Engineer based in Lahore, Pakistan. Building scalable enterprise web applications with MERN Stack, Next.js, and TypeScript.",
+      "Muhammad Moaz Munawar (Moaz Munawar, also known as Moaz Malik) is a full stack engineer in Lahore building government and enterprise apps with MERN, Next.js, and TypeScript.",
     images: [
       {
         url: "/opengraph-image",
@@ -80,11 +82,12 @@ export const metadata: Metadata = {
   applicationName: "Moaz Malik",
   twitter: {
     card: "summary_large_image",
-    title: "Moaz Munawar | Full Stack Software Engineer",
+    title: "Moaz Munawar | Full Stack Engineer (MERN, Next.js) in Lahore",
     description:
-      "Full Stack Software Engineer based in Lahore, Pakistan. MERN Stack, Next.js, TypeScript.",
+      "Muhammad Moaz Munawar (Moaz Munawar, also known as Moaz Malik) is a full stack engineer in Lahore building government and enterprise apps with MERN, Next.js, and TypeScript.",
     images: ["/twitter-image"],
-    creator: "@moazmunawar",
+    creator: "@MoazMalik12",
+    site: "@MoazMalik12",
   },
   robots: {
     index: true,
@@ -116,8 +119,14 @@ function JsonLd() {
         "@type": "Person",
         "@id": `${SITE_URL}/#person`,
         name: "Moaz Munawar",
-        alternateName: ["Moaz Malik"],
+        alternateName: [
+          "Moaz Malik",
+          "Muhammad Moaz Munawar",
+          "Muhammad Moaz",
+          "Moaz Malik Munawar",
+        ],
         givenName: "Moaz",
+        additionalName: "Muhammad",
         familyName: "Munawar",
         jobTitle: "Full Stack Software Engineer",
         description:
@@ -146,12 +155,13 @@ function JsonLd() {
           "https://www.linkedin.com/in/moaz-munawar/",
           "https://github.com/Moaz007Malik",
           "https://devpost.com/moaz007malik",
+          "https://x.com/MoazMalik12",
         ],
       },
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         name: "Moaz Malik",
         alternateName: ["Moaz Malik Portfolio", "Moaz Munawar", "Moaz Munawar Portfolio"],
         publisher: { "@id": `${SITE_URL}/#person` },
@@ -159,7 +169,7 @@ function JsonLd() {
       },
       {
         "@type": "ProfilePage",
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         mainEntity: { "@id": `${SITE_URL}/#person` },
       },
     ],

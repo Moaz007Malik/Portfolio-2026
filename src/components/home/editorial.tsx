@@ -22,8 +22,10 @@ export function SplitHeading({ lines, as: Tag = "h2" }: { lines: [string, string
     return () => ctx.revert();
   }, []);
 
+  const plain = lines.join(" ");
   return (
-    <Tag ref={ref} aria-label={lines.join(" ")} className="display text-[16vw] md:text-[11vw]">
+    <Tag ref={ref} className="display text-[16vw] md:text-[11vw]">
+      <span className="sr-only">{plain}</span>
       <span aria-hidden className="sh-0 block whitespace-nowrap">
         {lines[0]}
       </span>

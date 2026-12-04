@@ -7,14 +7,14 @@ import { RESUME_PUBLIC_PATH } from "@/lib/resume-storage";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Resume | Moaz Munawar — Full Stack Software Engineer",
+  title: "Resume",
   description:
-    "View and download Moaz Munawar’s résumé — Full Stack Software Engineer (MERN, Next.js, TypeScript) based in Lahore, Pakistan.",
-  alternates: { canonical: `${SITE_URL}/resume` },
+    "View or download Moaz Munawar’s résumé — Full Stack Software Engineer focused on Next.js, MERN, and TypeScript.",
+  alternates: { canonical: `${SITE_URL}/resume/` },
   openGraph: {
     title: "Resume | Moaz Munawar",
     description: "View or download the latest résumé PDF.",
-    url: `${SITE_URL}/resume`,
+    url: `${SITE_URL}/resume/`,
   },
 };
 

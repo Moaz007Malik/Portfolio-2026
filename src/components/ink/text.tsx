@@ -7,24 +7,31 @@ export function SplitChars({
   text,
   className = "",
   wordClassName = "",
+  /** When false, skip sr-only text (parent heading already exposes plain copy). */
+  accessible = true,
 }: {
   text: string;
   className?: string;
   wordClassName?: string;
+  accessible?: boolean;
 }) {
   const words = text.split(" ");
   return (
-    <span aria-label={text} role="text" className={className}>
-      {words.map((word, wi) => (
-        <span key={wi} aria-hidden className={`inline-block whitespace-nowrap ${wordClassName}`}>
-          {Array.from(word).map((char, ci) => (
-            <span key={ci} className="split-char">
-              {char}
-            </span>
-          ))}
-          {wi < words.length - 1 && <span className="split-char">&nbsp;</span>}
-        </span>
-      ))}
+    <span className={className}>
+      {/* Plain text for crawlers — split-letter spans are aria-hidden */}
+      {accessible ? <span className="sr-only">{text}</span> : null}
+      <span aria-hidden>
+        {words.map((word, wi) => (
+          <span key={wi} className={`inline-block whitespace-nowrap ${wordClassName}`}>
+            {Array.from(word).map((char, ci) => (
+              <span key={ci} className="split-char">
+                {char}
+              </span>
+            ))}
+            {wi < words.length - 1 && <span className="split-char">&nbsp;</span>}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

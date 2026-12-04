@@ -40,7 +40,10 @@ export default function PageHero({ title, back, eyebrow, size = "xl", children }
           size === "xl" ? "text-[clamp(3.2rem,12vw,13rem)]" : "text-[clamp(2.6rem,8.5vw,9rem)]"
         }`}
       >
-        <SplitChars text={title} wordClassName="overflow-hidden pb-[0.06em] -mb-[0.06em] mr-[0.04em]" />
+        <SplitChars
+          text={title}
+          wordClassName="overflow-hidden pb-[0.06em] -mb-[0.06em] mr-[0.04em]"
+        />
       </h1>
       {children && <div className="ph-fade mt-8 md:mt-10">{children}</div>}
     </header>

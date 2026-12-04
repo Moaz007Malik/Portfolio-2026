@@ -34,12 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: project.title,
     description: project.description,
     alternates: {
-      canonical: `${siteUrl}/projects/${slug}`,
+      canonical: `${siteUrl}/projects/${slug}/`,
     },
     openGraph: {
       title: `${project.title} | Moaz Munawar`,
       description: project.description,
-      url: `${siteUrl}/projects/${slug}`,
+      url: `${siteUrl}/projects/${slug}/`,
       images: project.image ? [{ url: project.image }] : undefined,
     },
   };

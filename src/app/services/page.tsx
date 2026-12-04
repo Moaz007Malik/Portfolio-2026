@@ -7,9 +7,9 @@ import { getServices, getSiteSettings } from "@/lib/content";
 import { faqPageJsonLd, type FaqItem } from "@/lib/faq";
 
 export const metadata: Metadata = {
-  title: "Services | Hire a Full Stack / Next.js / MERN Developer in Lahore, Pakistan",
+  title: "Services — Hire a Full Stack Developer",
   description:
-    "Hire Moaz Munawar — a full stack developer in Lahore, Pakistan — for Next.js, MERN, TypeScript, and enterprise web apps. Clear process, production-ready delivery, government and startup experience.",
+    "Hire Moaz Munawar in Lahore for Next.js, MERN, and TypeScript — enterprise and government web apps with clear process and production-ready delivery.",
   keywords: [
     "full stack developer Lahore",
     "Next.js developer Pakistan",
@@ -18,12 +18,12 @@ export const metadata: Metadata = {
     "TypeScript developer Pakistan",
     "freelance full stack engineer",
   ],
-  alternates: { canonical: `${SITE_URL}/services` },
+  alternates: { canonical: `${SITE_URL}/services/` },
   openGraph: {
-    title: "Services | Moaz Munawar — Full Stack Developer Lahore",
+    title: "Services — Hire a Full Stack Developer | Moaz Munawar",
     description:
-      "Next.js, MERN, and TypeScript development for products that need to ship clean and scale. Based in Lahore, open to remote.",
-    url: `${SITE_URL}/services`,
+      "Next.js, MERN, and TypeScript for products that need to ship clean and scale. Based in Lahore, open to remote.",
+    url: `${SITE_URL}/services/`,
   },
 };
 

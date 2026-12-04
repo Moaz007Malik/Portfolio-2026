@@ -8,14 +8,15 @@ import { SITE_URL as siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Blog",
-  description: "Technical articles and insights on web development, software engineering, and building modern applications with React, Next.js, Node.js, and more.",
+  description:
+    "Notes on web development and software engineering — React, Next.js, Node.js, and shipping modern apps.",
   alternates: {
-    canonical: `${siteUrl}/blog`,
+    canonical: `${siteUrl}/blog/`,
   },
   openGraph: {
     title: "Blog | Moaz Munawar",
-    description: "Technical articles and insights on web development and software engineering.",
-    url: `${siteUrl}/blog`,
+    description: "Notes on web development, React, Next.js, and shipping modern apps.",
+    url: `${siteUrl}/blog/`,
   },
 };
 

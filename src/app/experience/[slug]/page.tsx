@@ -36,12 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: headline(exp),
     description: exp.highlights.join(" "),
     alternates: {
-      canonical: `${siteUrl}/experience/${slug}`,
+      canonical: `${siteUrl}/experience/${slug}/`,
     },
     openGraph: {
       title: `${headline(exp)} | Moaz Munawar`,
       description: exp.highlights.join(" "),
-      url: `${siteUrl}/experience/${slug}`,
+      url: `${siteUrl}/experience/${slug}/`,
     },
   };
 }
