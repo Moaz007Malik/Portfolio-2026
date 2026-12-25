@@ -37,7 +37,7 @@ export default async function PageShell({ children }: { children: ReactNode }) {
               </a>
             ))}
             {settings.resume && (
-              <Link href="/resume" className="hover-line">
+              <Link href="/resume/" className="hover-line">
                 Resume ↓
               </Link>
             )}

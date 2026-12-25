@@ -4,6 +4,7 @@ import { remark } from "remark";
 import html from "remark-html";
 import { db, projects, experiences, blogPosts, siteSettings, services } from "@/lib/db";
 import { extractFaqsFromMarkdown, type FaqItem } from "@/lib/faq";
+import { rewriteInternalHrefs } from "@/lib/seo";
 
 export const contentTags = {
   projects: "projects",
@@ -102,6 +103,7 @@ export interface BlogPostSummary {
   slug: string;
   title: string;
   date: string;
+  updatedAt?: string;
   excerpt: string;
   coverImage?: string;
   tags: string[];
@@ -346,7 +348,7 @@ export async function getPublishedPost(slug: string): Promise<BlogPost | undefin
       : [];
     // Prefer structured admin FAQs; fall back to markdown FAQ block if present
     const faqs = storedFaqs.length > 0 ? storedFaqs : extractFaqsFromMarkdown(markdown);
-    const contentHtml = (await remark().use(html).process(markdown)).toString();
+    const contentHtml = rewriteInternalHrefs((await remark().use(html).process(markdown)).toString());
     return { ...toPostSummary(row), contentHtml, faqs };
   } catch (error) {
     console.error("getPublishedPost failed", error);
@@ -359,6 +361,7 @@ function toPostSummary(row: typeof blogPosts.$inferSelect): BlogPostSummary {
     slug: row.slug,
     title: row.title,
     date: (row.publishedAt ?? row.createdAt ?? new Date(0)).toISOString(),
+    updatedAt: (row.updatedAt ?? row.publishedAt ?? row.createdAt ?? new Date(0)).toISOString(),
     excerpt: row.excerpt ?? "",
     coverImage: row.coverImage || undefined,
     tags: row.tags ?? [],

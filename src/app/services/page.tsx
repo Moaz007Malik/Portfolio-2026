@@ -5,11 +5,15 @@ import PageHero from "@/components/home/PageHero";
 import { SITE_URL } from "@/lib/site";
 import { getProjectBySlug, getServices, getSiteSettings } from "@/lib/content";
 import { faqPageJsonLd, type FaqItem } from "@/lib/faq";
+import { buildMetadata, jsonLdScript } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Hire a Full Stack Developer in Lahore, Pakistan",
-  description:
-    "Hire Moaz Munawar, a full stack developer in Lahore, for Next.js, MERN, and TypeScript. Government and enterprise experience, clear process, remote-friendly.",
+  ...buildMetadata({
+    title: "Hire a Full Stack Developer in Lahore",
+    description:
+      "Hire Moaz Munawar, a full stack developer in Lahore, for Next.js, MERN, and TypeScript. Government and enterprise experience, clear process, remote-friendly.",
+    path: "/services/",
+  }),
   keywords: [
     "full stack developer Lahore",
     "Next.js developer Pakistan",
@@ -19,13 +23,6 @@ export const metadata: Metadata = {
     "freelance full stack engineer",
     "hire full stack developer Pakistan",
   ],
-  alternates: { canonical: `${SITE_URL}/services/` },
-  openGraph: {
-    title: "Hire a Full Stack Developer in Lahore, Pakistan | Moaz Munawar",
-    description:
-      "Hire Moaz Munawar, a full stack developer in Lahore, for Next.js, MERN, and TypeScript. Government and enterprise experience, clear process, remote-friendly.",
-    url: `${SITE_URL}/services/`,
-  },
 };
 
 const stack = [
@@ -175,7 +172,7 @@ function ServicesJsonLd({ faqs }: { faqs: FaqItem[] }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }

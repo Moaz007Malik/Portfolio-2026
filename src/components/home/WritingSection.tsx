@@ -18,7 +18,7 @@ export default function WritingSection({ posts }: { posts: BlogPostSummary[] }) 
     <section id="writing" ref={sectionRef} className="overflow-hidden px-5 py-28 md:px-8 md:py-40">
       <div className="flex items-center justify-between">
         <SectionLabel>Writing</SectionLabel>
-        <Link href="/blog" className="label hover-line">
+        <Link href="/blog/" className="label hover-line">
           All posts →
         </Link>
       </div>
@@ -29,7 +29,7 @@ export default function WritingSection({ posts }: { posts: BlogPostSummary[] }) 
 
       <div className="mt-16 md:mt-24">
         {posts.map((post) => (
-          <InkRow key={post.slug} href={`/blog/${post.slug}`} className="grid-cols-[1fr_auto] md:grid-cols-12">
+          <InkRow key={post.slug} href={`/blog/${post.slug}/`} className="grid-cols-[1fr_auto] md:grid-cols-12">
             <span className={`label order-2 col-span-2 md:order-none md:col-span-3 ${mutedOnRow}`}>
               {formatDate(post.date)}
             </span>

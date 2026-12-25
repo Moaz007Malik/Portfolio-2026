@@ -6,6 +6,7 @@ import Providers from "@/components/Providers";
 import SiteChrome from "@/components/SiteChrome";
 import { prefsBootScript } from "@/components/ink/boot-script";
 import { SITE_URL } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, jsonLdScript } from "@/lib/seo";
 
 const uncutSans = localFont({
   variable: "--font-uncut",
@@ -62,24 +63,17 @@ export const metadata: Metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: "/",
+    canonical: `${SITE_URL}/`,
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "/",
+    url: `${SITE_URL}/`,
     siteName: "Moaz Munawar Portfolio",
     title: "Moaz Munawar | Full Stack Engineer (MERN, Next.js) in Lahore",
     description:
       "Moaz Munawar, also known as Moaz Malik, is a full stack engineer in Lahore building government and enterprise apps with Next.js, MERN and TypeScript.",
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Moaz Munawar - Full Stack Software Engineer",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   applicationName: "Moaz Malik",
   twitter: {
@@ -87,7 +81,7 @@ export const metadata: Metadata = {
     title: "Moaz Munawar | Full Stack Engineer (MERN, Next.js) in Lahore",
     description:
       "Moaz Munawar, also known as Moaz Malik, is a full stack engineer in Lahore building government and enterprise apps with Next.js, MERN and TypeScript.",
-    images: ["/twitter-image"],
+    images: [DEFAULT_OG_IMAGE.url],
     creator: "@MoazMalik12",
     site: "@MoazMalik12",
   },
@@ -126,8 +120,23 @@ function JsonLd() {
     "@graph": [
       {
         "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "Moaz Munawar",
+        alternateName: ["Moaz Malik", "Muhammad Moaz Munawar"],
+        url: `${SITE_URL}/`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/icon.png`,
+          width: 512,
+          height: 512,
+        },
+      },
+      {
+        "@type": "Organization",
         "@id": `${SITE_URL}/#stackerra`,
         name: "Stackerra",
+        url: "https://www.stackerra.com/",
+        logo: `${SITE_URL}/projects/stackerra.webp`,
       },
       {
         "@type": "Person",
@@ -182,9 +191,21 @@ function JsonLd() {
           "https://x.com/MoazMalik12",
         ],
         subjectOf: [
-          `${SITE_URL}/projects/digital-youth-hub/`,
-          `${SITE_URL}/projects/pmyb-als/`,
-          `${SITE_URL}/services/`,
+          {
+            "@type": "CreativeWork",
+            name: "Digital Youth Hub",
+            url: `${SITE_URL}/projects/digital-youth-hub/`,
+          },
+          {
+            "@type": "CreativeWork",
+            name: "PMYB&ALS",
+            url: `${SITE_URL}/projects/pmyb-als/`,
+          },
+          {
+            "@type": "CreativeWork",
+            name: "Hire a Full Stack Developer",
+            url: `${SITE_URL}/services/`,
+          },
         ],
       },
       {
@@ -212,7 +233,7 @@ function JsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }

@@ -8,6 +8,7 @@ import PageShell from "@/components/home/PageShell";
 import PageHero from "@/components/home/PageHero";
 import { faqPageJsonLd } from "@/lib/faq";
 import { SITE_URL as siteUrl } from "@/lib/site";
+import { absoluteUrl, buildMetadata, DEFAULT_OG_IMAGE, jsonLdScript, seoDescription } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -26,66 +27,55 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPublishedPost(slug);
 
   if (!post) {
-    return { title: "Post Not Found" };
+    return { title: "Post Not Found", robots: { index: false, follow: false } };
   }
 
-  return {
+  return buildMetadata({
     title: post.title,
     description: post.excerpt,
-    alternates: {
-      canonical: `${siteUrl}/blog/${slug}/`,
-    },
-    openGraph: {
-      title: `${post.title} | Moaz Munawar`,
-      description: post.excerpt,
-      url: `${siteUrl}/blog/${slug}/`,
-      type: "article",
-      publishedTime: post.date,
-      authors: ["Moaz Munawar"],
-      images: post.coverImage ? [{ url: post.coverImage }] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-    },
-  };
+    path: `/blog/${slug}/`,
+    image: post.coverImage,
+    type: "article",
+    publishedTime: post.date,
+    authors: ["Moaz Munawar"],
+  });
 }
 
 function ArticleJsonLd({ post }: { post: BlogPost }) {
+  const imageUrl = post.coverImage ? absoluteUrl(post.coverImage) : DEFAULT_OG_IMAGE.url;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
-    description: post.excerpt,
+    description: seoDescription(post.excerpt, "Notes on web development and software engineering."),
     datePublished: post.date,
-    dateModified: post.date,
-    url: `${siteUrl}/blog/${post.slug}`,
+    dateModified: post.updatedAt ?? post.date,
+    url: `${siteUrl}/blog/${post.slug}/`,
+    image: {
+      "@type": "ImageObject",
+      url: imageUrl,
+    },
     author: {
       "@type": "Person",
       name: "Moaz Munawar",
-      url: siteUrl,
+      url: `${siteUrl}/`,
     },
     publisher: {
       "@type": "Person",
       name: "Moaz Munawar",
+      url: `${siteUrl}/`,
     },
-    ...(post.coverImage && {
-      image: {
-        "@type": "ImageObject",
-        url: post.coverImage,
-      },
-    }),
+    inLanguage: "en",
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${siteUrl}/blog/${post.slug}`,
+      "@id": `${siteUrl}/blog/${post.slug}/`,
     },
   };
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }
@@ -95,16 +85,16 @@ function BreadcrumbJsonLd({ post }: { post: BlogPost }) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "Blog", item: `${siteUrl}/blog` },
-      { "@type": "ListItem", position: 3, name: post.title, item: `${siteUrl}/blog/${post.slug}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Blog", item: `${siteUrl}/blog/` },
+      { "@type": "ListItem", position: 3, name: post.title, item: `${siteUrl}/blog/${post.slug}/` },
     ],
   };
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }
@@ -114,7 +104,7 @@ function FaqJsonLd({ post }: { post: BlogPost }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageJsonLd(post.faqs)) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(post.faqs)) }}
     />
   );
 }
@@ -160,7 +150,7 @@ async function BlogPostDetails({ params }: Props) {
         <PageHero
           title={post.title}
           size="lg"
-          back={{ href: "/blog", label: "All posts" }}
+          back={{ href: "/blog/", label: "All posts" }}
           eyebrow={`${formatDate(post.date)} · ${post.readingTime} min read`}
         >
           {post.excerpt && (
@@ -243,7 +233,7 @@ async function BlogPostDetails({ params }: Props) {
 
           <nav className="mt-20 grid border-t border-border md:grid-cols-2" aria-label="More posts">
             {prevPost ? (
-              <Link href={`/blog/${prevPost.slug}`} className="group block py-10 md:border-r md:border-border md:pr-8">
+              <Link href={`/blog/${prevPost.slug}/`} className="group block py-10 md:border-r md:border-border md:pr-8">
                 <span className="label text-muted">← Older</span>
                 <span className="mt-4 block text-[clamp(1.4rem,2.4vw,2.2rem)] uppercase leading-[1.05] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-2">
                   {prevPost.title}
@@ -253,7 +243,7 @@ async function BlogPostDetails({ params }: Props) {
               <div />
             )}
             {nextPost && (
-              <Link href={`/blog/${nextPost.slug}`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
+              <Link href={`/blog/${nextPost.slug}/`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
                 <span className="label text-muted">Newer →</span>
                 <span className="mt-4 block text-[clamp(1.4rem,2.4vw,2.2rem)] uppercase leading-[1.05] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
                   {nextPost.title}

@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      allow: ["/", "/api/resume", "/api/resume/", "/api/resume/download"],
       disallow: [`/${ADMIN_BASE_PATH}`, `/${ADMIN_BASE_PATH}/`, "/admin", "/admin/", "/api/"],
     },
     sitemap: "https://moazmalik.com/sitemap.xml",

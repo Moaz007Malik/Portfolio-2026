@@ -9,6 +9,7 @@ import PageShell from "@/components/home/PageShell";
 import PageHero from "@/components/home/PageHero";
 
 import { SITE_URL as siteUrl } from "@/lib/site";
+import { absoluteUrl, buildMetadata, DEFAULT_OG_IMAGE, jsonLdScript, seoDescription } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -27,42 +28,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProjectBySlug(slug);
 
   if (!project) {
-    return { title: "Project Not Found" };
+    return { title: "Project Not Found", robots: { index: false, follow: false } };
   }
 
-  return {
+  return buildMetadata({
     title: project.title,
     description: project.description,
-    alternates: {
-      canonical: `${siteUrl}/projects/${slug}/`,
-    },
-    openGraph: {
-      title: `${project.title} | Moaz Munawar`,
-      description: project.description,
-      url: `${siteUrl}/projects/${slug}/`,
-      images: project.image ? [{ url: project.image }] : undefined,
-    },
-  };
+    path: `/projects/${slug}/`,
+    image: project.image,
+  });
 }
 
 function ProjectJsonLd({ project }: { project: Project }) {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": "CreativeWork",
     name: project.title,
-    description: project.description,
-    applicationCategory: project.category === "other" ? "Application" : "WebApplication",
-    ...(project.link && { url: project.link }),
+    description: seoDescription(project.description, "Case study by Moaz Munawar."),
+    url: `${siteUrl}/projects/${project.slug}/`,
+    image: project.image ? absoluteUrl(project.image) : DEFAULT_OG_IMAGE.url,
     author: {
       "@type": "Person",
       name: "Moaz Munawar",
+      url: `${siteUrl}/`,
     },
+    ...(project.year && { dateCreated: project.year }),
+    ...(project.technologies.length > 0 && { keywords: project.technologies.join(", ") }),
   };
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }
@@ -72,16 +69,16 @@ function BreadcrumbJsonLd({ project }: { project: Project }) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "Projects", item: `${siteUrl}/projects` },
-      { "@type": "ListItem", position: 3, name: project.title, item: `${siteUrl}/projects/${project.slug}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Projects", item: `${siteUrl}/projects/` },
+      { "@type": "ListItem", position: 3, name: project.title, item: `${siteUrl}/projects/${project.slug}/` },
     ],
   };
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }
@@ -137,7 +134,7 @@ async function ProjectDetails({ params }: Props) {
       <PageHero
         title={project.title}
         size="lg"
-        back={{ href: "/projects", label: "All projects" }}
+        back={{ href: "/projects/", label: "All projects" }}
         eyebrow={`Case study ${String(currentIndex + 1).padStart(2, "0")} / ${String(projects.length).padStart(2, "0")}`}
       >
         {project.subtitle && (

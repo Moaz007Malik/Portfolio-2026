@@ -4,19 +4,14 @@ import PageShell from "@/components/home/PageShell";
 import PageHero from "@/components/home/PageHero";
 import { getSiteSettings } from "@/lib/content";
 import { RESUME_PUBLIC_PATH } from "@/lib/resume-storage";
-import { SITE_URL } from "@/lib/site";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Resume",
   description:
     "View or download Moaz Munawar’s résumé — Full Stack Software Engineer focused on Next.js, MERN, and TypeScript.",
-  alternates: { canonical: `${SITE_URL}/resume/` },
-  openGraph: {
-    title: "Resume | Moaz Munawar",
-    description: "View or download the latest résumé PDF.",
-    url: `${SITE_URL}/resume/`,
-  },
-};
+  path: "/resume/",
+});
 
 function resumeDownloadHref(resumeUrl: string) {
   const version = resumeUrl.includes("?v=") ? resumeUrl.split("?v=")[1] : "";

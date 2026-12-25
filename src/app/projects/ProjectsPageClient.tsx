@@ -73,7 +73,7 @@ export default function ProjectsPageClient({ projects, categories }: Props) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.06, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               >
-                <Link href={`/projects/${project.slug}`} className="group block">
+                <Link href={`/projects/${project.slug}/`} className="group block">
                   <div className="relative aspect-[4/3] overflow-hidden bg-foreground/[0.05]">
                     {project.image ? (
                       <Image

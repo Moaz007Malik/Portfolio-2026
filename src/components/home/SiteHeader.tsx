@@ -11,8 +11,8 @@ export const navLinks = [
   { label: "Hire me", href: "/services/" },
   { label: "About", href: "/#about" },
   { label: "Experience", href: "/#experience" },
-  { label: "Resume", href: "/resume" },
-  { label: "Writing", href: "/blog" },
+  { label: "Resume", href: "/resume/" },
+  { label: "Writing", href: "/blog/" },
   { label: "Contact", href: "/#contact" },
 ];
 

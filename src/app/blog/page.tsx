@@ -4,20 +4,14 @@ import PageShell from "@/components/home/PageShell";
 import PageHero from "@/components/home/PageHero";
 import BlogPostGrid from "@/components/blog/BlogPostGrid";
 import { SITE_URL as siteUrl } from "@/lib/site";
+import { buildMetadata, jsonLdScript } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Blog",
   description:
     "Notes on web development and software engineering — React, Next.js, Node.js, and shipping modern apps.",
-  alternates: {
-    canonical: `${siteUrl}/blog/`,
-  },
-  openGraph: {
-    title: "Blog | Moaz Munawar",
-    description: "Notes on web development, React, Next.js, and shipping modern apps.",
-    url: `${siteUrl}/blog/`,
-  },
-};
+  path: "/blog/",
+});
 
 function BlogJsonLd({ posts }: { posts: BlogPostSummary[] }) {
   const jsonLd = {
@@ -36,9 +30,11 @@ function BlogJsonLd({ posts }: { posts: BlogPostSummary[] }) {
       description: post.excerpt,
       datePublished: post.date,
       url: `${siteUrl}/blog/${post.slug}/`,
+      ...(post.coverImage ? { image: post.coverImage } : {}),
       author: {
         "@type": "Person",
         name: "Moaz Munawar",
+        url: `${siteUrl}/`,
       },
     })),
   };
@@ -46,7 +42,7 @@ function BlogJsonLd({ posts }: { posts: BlogPostSummary[] }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }
@@ -64,7 +60,7 @@ function BreadcrumbJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }

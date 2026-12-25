@@ -7,6 +7,7 @@ import PageShell from "@/components/home/PageShell";
 import PageHero from "@/components/home/PageHero";
 
 import { SITE_URL as siteUrl } from "@/lib/site";
+import { buildMetadata, jsonLdScript } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -29,21 +30,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const exp = await getExperienceBySlug(slug);
 
   if (!exp) {
-    return { title: "Experience Not Found" };
+    return { title: "Experience Not Found", robots: { index: false, follow: false } };
   }
 
-  return {
+  return buildMetadata({
     title: headline(exp),
-    description: exp.highlights.join(" "),
-    alternates: {
-      canonical: `${siteUrl}/experience/${slug}/`,
-    },
-    openGraph: {
-      title: `${headline(exp)} | Moaz Munawar`,
-      description: exp.highlights.join(" "),
-      url: `${siteUrl}/experience/${slug}/`,
-    },
-  };
+    description: exp.highlights[0] || exp.companyDescription || headline(exp),
+    path: `/experience/${slug}/`,
+  });
 }
 
 function BreadcrumbJsonLd({ exp }: { exp: Experience }) {
@@ -51,16 +45,16 @@ function BreadcrumbJsonLd({ exp }: { exp: Experience }) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
       { "@type": "ListItem", position: 2, name: "Experience", item: `${siteUrl}/#experience` },
-      { "@type": "ListItem", position: 3, name: exp.company, item: `${siteUrl}/experience/${exp.slug}` },
+      { "@type": "ListItem", position: 3, name: exp.company, item: `${siteUrl}/experience/${exp.slug}/` },
     ],
   };
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }
@@ -169,7 +163,7 @@ async function ExperienceDetails({ params }: Props) {
 
         <nav className="mt-10 grid border-t border-border md:grid-cols-2" aria-label="More experience">
           {prevExp ? (
-            <Link href={`/experience/${prevExp.slug}`} className="group block py-10 md:border-r md:border-border md:pr-8">
+            <Link href={`/experience/${prevExp.slug}/`} className="group block py-10 md:border-r md:border-border md:pr-8">
               <span className="label text-muted">← Previous</span>
               <span className="display mt-4 block text-[clamp(2rem,4vw,4rem)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-2">
                 {prevExp.company}
@@ -179,7 +173,7 @@ async function ExperienceDetails({ params }: Props) {
             <div />
           )}
           {nextExp && (
-            <Link href={`/experience/${nextExp.slug}`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
+            <Link href={`/experience/${nextExp.slug}/`} className="group block border-t border-border py-10 text-right md:border-t-0 md:pl-8">
               <span className="label text-muted">Next →</span>
               <span className="display mt-4 block text-[clamp(2rem,4vw,4rem)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
                 {nextExp.company}

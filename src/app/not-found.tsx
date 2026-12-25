@@ -20,7 +20,7 @@ export default function NotFound() {
             Back home →
           </Link>
           <Link
-            href="/projects"
+            href="/projects/"
             className="label inline-flex h-11 items-center rounded-full border border-foreground px-6 transition-colors hover:bg-foreground hover:text-background"
           >
             See work

@@ -103,7 +103,7 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
               {pad(active + 1)} / {pad(count)}
             </span>
           </div>
-          <Link href="/projects" className="label hover-line">
+          <Link href="/projects/" className="label hover-line">
             All projects →
           </Link>
         </div>
@@ -134,7 +134,7 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
                     </p>,
                     <Link
                       key="l"
-                      href={`/projects/${project.slug}`}
+                      href={`/projects/${project.slug}/`}
                       tabIndex={isActive ? 0 : -1}
                       className="label hover-line mt-8 inline-flex self-start"
                     >
@@ -160,7 +160,7 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
           </div>
 
           <div className="col-span-7 flex h-full flex-col justify-center">
-            <Link href={`/projects/${current.slug}`} aria-label={`Open ${current.title}`} className="block">
+            <Link href={`/projects/${current.slug}/`} aria-label={`Open ${current.title}`} className="block">
               <InkImage
                 src={coverOf(current)}
                 alt={`${current.title} preview`}
@@ -208,7 +208,7 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
         <SectionLabel>Selected work</SectionLabel>
         <div className="mt-10 flex flex-col gap-16">
           {projects.map((project, i) => (
-            <Link key={project.slug} href={`/projects/${project.slug}`} className="work-card group block">
+            <Link key={project.slug} href={`/projects/${project.slug}/`} className="work-card group block">
               <div className="relative aspect-[16/10] overflow-hidden bg-foreground/[0.04]">
                 {coverOf(project) && (
                   <Image
@@ -230,7 +230,7 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
             </Link>
           ))}
         </div>
-        <Link href="/projects" className="label hover-line mt-14 inline-block">
+        <Link href="/projects/" className="label hover-line mt-14 inline-block">
           All projects →
         </Link>
       </div>
@@ -244,14 +244,14 @@ export default function WorkSection({ projects }: { projects: Project[] }) {
               Enterprise platforms, government systems, e-commerce storefronts, and the side projects I ship for fun —
               all built with modern full-stack tooling.
             </p>
-            <Link href="/projects" className="label hover-line mt-10 inline-block">
+            <Link href="/projects/" className="label hover-line mt-10 inline-block">
               All projects →
             </Link>
           </div>
           <div className="col-span-7">
             {projects.map((project, i) => (
               <article key={project.slug} className="work-card border-t border-border py-8 last:border-b">
-                <Link href={`/projects/${project.slug}`} className="group grid grid-cols-[auto_1fr_auto] items-start gap-6">
+                <Link href={`/projects/${project.slug}/`} className="group grid grid-cols-[auto_1fr_auto] items-start gap-6">
                   <span className="label tabular-nums text-muted">{pad(i + 1)}</span>
                   <div>
                     <h3 className="display text-[clamp(1.6rem,2.4vw,2.6rem)] transition-colors duration-500 group-hover:text-muted">

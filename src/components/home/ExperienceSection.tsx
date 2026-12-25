@@ -23,7 +23,7 @@ export default function ExperienceSection({ experiences }: { experiences: Experi
 
       <div className="mt-16 md:mt-24">
         {experiences.map((exp) => (
-          <InkRow key={exp.slug} href={`/experience/${exp.slug}`} className="grid-cols-[1fr_auto] md:grid-cols-12">
+          <InkRow key={exp.slug} href={`/experience/${exp.slug}/`} className="grid-cols-[1fr_auto] md:grid-cols-12">
             <span className={`label order-2 col-span-2 md:order-none md:col-span-3 ${mutedOnRow}`}>
               {exp.period}
               {exp.isCurrent && <span className="ml-2 inline-block h-1.5 w-1.5 translate-y-[-2px] rounded-full bg-current" />}

@@ -126,7 +126,7 @@ export default function ConnectSection({ settings }: { settings: SiteSettings })
           {settings.resume && (
             <div className="connect-row grid grid-cols-[1fr_auto] items-center gap-4 border-t border-white/30 py-4 md:grid-cols-[180px_1fr_auto]">
               <span className="label hidden md:block">Resume</span>
-              <a href="/resume" className="hover-line justify-self-start truncate text-lg md:text-2xl">
+              <a href="/resume/" className="hover-line justify-self-start truncate text-lg md:text-2xl">
                 View / download PDF
               </a>
               <a href="/api/resume/download" className={pill}>

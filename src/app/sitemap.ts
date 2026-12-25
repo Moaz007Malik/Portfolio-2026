@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     now
   );
   const postsUpdated = latestDate(
-    posts.map((p) => p.date),
+    posts.map((p) => p.updatedAt ?? p.date),
     now
   );
   const experiencesUpdated = latestDate(
@@ -63,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const postEntries = posts.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}/`,
-    lastModified: new Date(post.date),
+    lastModified: new Date(post.updatedAt ?? post.date),
   }));
 
   return [

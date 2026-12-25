@@ -4,21 +4,14 @@ import PageShell from "@/components/home/PageShell";
 import { getProjects, projectCategories, type Project } from "@/lib/content";
 
 import { SITE_URL as siteUrl } from "@/lib/site";
+import { buildMetadata, jsonLdScript } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Projects",
   description:
     "Selected web projects by Moaz Munawar — enterprise platforms, e-commerce, and custom software built with React, Next.js, and Node.js.",
-  alternates: {
-    canonical: `${siteUrl}/projects/`,
-  },
-  openGraph: {
-    title: "Projects | Moaz Munawar",
-    description:
-      "Enterprise platforms, e-commerce, and custom software built with React, Next.js, and Node.js.",
-    url: `${siteUrl}/projects/`,
-  },
-};
+  path: "/projects/",
+});
 
 function ProjectsJsonLd({ projects }: { projects: Project[] }) {
   const jsonLd = {
@@ -26,18 +19,17 @@ function ProjectsJsonLd({ projects }: { projects: Project[] }) {
     "@type": "CollectionPage",
     name: "Projects by Moaz Munawar",
     description: "Portfolio of web development projects",
-    url: `${siteUrl}/projects`,
+    url: `${siteUrl}/projects/`,
     mainEntity: {
       "@type": "ItemList",
       itemListElement: projects.map((project, index) => ({
         "@type": "ListItem",
         position: index + 1,
         item: {
-          "@type": "SoftwareApplication",
+          "@type": "CreativeWork",
           name: project.title,
           description: project.description,
-          applicationCategory: "WebApplication",
-          url: project.link || `${siteUrl}/projects/${project.slug}`,
+          url: `${siteUrl}/projects/${project.slug}/`,
         },
       })),
     },
@@ -46,7 +38,7 @@ function ProjectsJsonLd({ projects }: { projects: Project[] }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }
@@ -60,13 +52,13 @@ function BreadcrumbJsonLd() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: siteUrl,
+        item: `${siteUrl}/`,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Projects",
-        item: `${siteUrl}/projects`,
+        item: `${siteUrl}/projects/`,
       },
     ],
   };
@@ -74,7 +66,7 @@ function BreadcrumbJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
     />
   );
 }
