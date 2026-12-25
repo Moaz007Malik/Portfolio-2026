@@ -24,7 +24,7 @@ export default function AboutSection({ settings, current }: Props) {
     .map((p) => p.trim())
     .filter(Boolean);
   const portraitSrc = settings.portrait
-    ? `${settings.portrait}${settings.portrait.includes("?") ? "&" : "?"}v=6`
+    ? `${settings.portrait}${settings.portrait.includes("?") ? "&" : "?"}v=7`
     : "";
 
   useEffect(() => {
@@ -61,18 +61,18 @@ export default function AboutSection({ settings, current }: Props) {
     <section id="about" ref={sectionRef} className="overflow-hidden px-5 py-28 md:px-8 md:py-40">
       <SectionLabel>About</SectionLabel>
 
-      <div className="about-stage relative mt-10 flex justify-center md:mt-16">
+      <div className="about-stage relative mt-10 flex items-end justify-center md:mt-16">
         <h2 className="pointer-events-none absolute inset-0 z-20 m-0 text-[clamp(3.5rem,11.5vw,13.125rem)] leading-[0.86] tracking-[-0.02em] text-white mix-blend-difference">
           <span className="sr-only">{`Hi, I'm ${firstName}.`}</span>
-          <span aria-hidden className="about-hi display absolute left-0 top-[12%] block whitespace-nowrap">
+          <span aria-hidden className="about-hi display absolute left-0 top-[10%] block whitespace-nowrap">
             Hi, I&apos;m
           </span>
-          <span aria-hidden className="about-name display absolute right-[-4vw] top-[50%] block whitespace-nowrap md:right-[-2vw]">
+          <span aria-hidden className="about-name display absolute right-[-4vw] top-[52%] block whitespace-nowrap md:right-[-2vw]">
             {firstName}.
           </span>
         </h2>
 
-        <figure className="relative z-10 m-0 flex w-[min(100%,clamp(220px,24vw,320px))] flex-col items-center">
+        <figure className="relative z-10 m-0 flex w-[min(100%,clamp(250px,68vw,320px))] flex-col items-center md:w-[min(42vw,460px)]">
           <div className="about-frame relative aspect-[4/5] w-full overflow-hidden bg-transparent">
             {portraitSrc ? (
               <>
@@ -81,7 +81,7 @@ export default function AboutSection({ settings, current }: Props) {
                   src={portraitSrc}
                   alt={`Portrait of ${settings.heroTitle}`}
                   draggable={false}
-                  className="absolute inset-0 h-full w-full object-cover object-[50%_35%] grayscale contrast-[1.05] select-none"
+                  className="absolute inset-0 h-full w-full object-contain object-bottom grayscale contrast-[1.05] select-none"
                 />
                 <InkFluid
                   tone="white"
